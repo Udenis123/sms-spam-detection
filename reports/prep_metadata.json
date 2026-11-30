@@ -1,0 +1,29 @@
+{
+  "raw": {
+    "uci": {
+      "file": "data/raw/SMSSpamCollection",
+      "rows": 5574,
+      "sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d"
+    }
+  },
+  "seed": 42,
+  "rows_raw": 5574,
+  "rows_clean": 5097,
+  "audit": {
+    "rows": 5574,
+    "missing_n": {
+      "id": 0,
+      "label": 0,
+      "message": 0,
+      "source": 0
+    },
+    "exact_duplicate_rows": 403,
+    "label_counts": {
+      "ham": 4827,
+      "spam": 747
+    }
+  },
+  "python": "3.13.14",
+  "pandas": "3.1.1",
+  "sklearn": "1.9.1"
+}
