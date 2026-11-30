@@ -1,0 +1,7 @@
+model,split,messages,accuracy,precision,recall,f1,TN,FP,FN,TP
+Dummy (always normal),train,3567,0.883,0.0,0.0,0.0,3149,0,418,0
+Dummy (always normal),val,765,0.882,0.0,0.0,0.0,675,0,90,0
+Dummy (always normal),test,765,0.884,0.0,0.0,0.0,676,0,89,0
+TF-IDF + Logistic Regression,train,3567,0.995,0.963,0.995,0.979,3133,16,2,416
+TF-IDF + Logistic Regression,val,765,0.976,0.9,0.9,0.9,666,9,9,81
+TF-IDF + Logistic Regression,test,765,0.986,0.943,0.933,0.938,671,5,6,83
