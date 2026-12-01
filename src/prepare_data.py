@@ -14,18 +14,17 @@ Usage:
 import argparse
 import csv
 import hashlib
-import os
-import urllib.request
-import html
 import json
+import os
 import platform
-import re
-import unicodedata
+import urllib.request
 
 import pandas as pd
 import sklearn
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from sklearn.model_selection import train_test_split
+
+from text_normalizer import (EMAIL_RE, MONEY_RE, PHONE_RE, URL_RE, basic_clean,
+                             normalize, tokenize)
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--uci")
@@ -109,45 +108,7 @@ empty = df["message"].astype(str).str.strip() == ""
 log("Missing message text", pct(empty.sum(), len(df)), "None found" if empty.sum() == 0 else "Rows removed")
 df = df[~empty]
 
-# ------------------------------------------------------------------ 5. SAME FORMAT
-def basic_clean(text):
-    text = html.unescape(str(text))
-    text = unicodedata.normalize("NFKC", text)
-    text = (text.replace("’", "'").replace("‘", "'")
-                .replace("“", '"').replace("”", '"'))
-    return re.sub(r"\s+", " ", text).strip()
-
-
-URL_RE = re.compile(r"(?:https?://\S+|www\.\S+|\b[a-z0-9-]+\.(?:com|net|org|co|uk|ly|info|biz|xyz|top|site|"
-                    r"online|click|live|ac)(?:/\S*)?\b)", re.I)
-EMAIL_RE = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b")
-MONEY_RE = re.compile(r"(?:£|\$|€|\brs\.?|\binr|\busd)\s?\d[\d,.]*(?:\s?(?:k|m))?"
-                      r"|\d[\d,.]*\s?(?:usd|pounds?|dollars?|p\b|ppm\b|pence)", re.I)
-PHONE_RE = re.compile(r"\+?\d[\d\s-]{7,}\d")
-NUMBER_RE = re.compile(r"\d+")
-PLACEHOLDER_RE = re.compile(r"&lt;#&gt;|<#>|&lt;decimal&gt;|<decimal>|&lt;time&gt;|<time>|&lt;url&gt;|<url>", re.I)
-
-
-def normalize(text):
-    t = PLACEHOLDER_RE.sub(" numtoken ", text).lower()
-    t = URL_RE.sub(" urltoken ", t)
-    t = EMAIL_RE.sub(" emailtoken ", t)
-    t = MONEY_RE.sub(" moneytoken ", t)
-    t = PHONE_RE.sub(" phonetoken ", t)
-    t = NUMBER_RE.sub(" numtoken ", t)
-    t = re.sub(r"[^a-z\s!?]", " ", t)
-    t = re.sub(r"([!?])", r" \1 ", t)
-    return re.sub(r"\s+", " ", t).strip()
-
-
-KEEP = {"free", "call", "now", "not", "no", "your", "you", "please", "get", "back", "won", "win"}
-STOP = set(ENGLISH_STOP_WORDS) - KEEP
-
-
-def tokenize(text_clean):
-    return [w for w in text_clean.split() if w not in STOP and (len(w) > 1 or w in "!?")]
-
-
+# ------------------------------------------------------------------ 5. SAME FORMAT (rules live in src/text_normalizer.py)
 df["message"] = df["message"].map(basic_clean)
 df["text_clean"] = df["message"].map(normalize)
 df["tokens"] = df["text_clean"].map(lambda s: " ".join(tokenize(s)))
