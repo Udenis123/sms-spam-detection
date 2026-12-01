@@ -17,18 +17,29 @@ def _require_text(value: str) -> str:
 
 
 class PredictRequest(BaseModel):
+    # Without an explicit example, Swagger UI invents one from the constraints and
+    # pre-fills threshold with its maximum (1.0), which silently means "never spam".
+    model_config = ConfigDict(json_schema_extra={"examples": [{"message": SPAM_EXAMPLE}]})
+
     message: str = Field(max_length=MAX_MESSAGE_LENGTH, examples=[SPAM_EXAMPLE])
     threshold: float | None = Field(
         default=None, ge=0.0, le=1.0,
-        description="Override the spam-probability cut-off for this request only.")
+        description="Optional. Leave this out and the service default (0.5) is used. "
+                    "Only set it to trade precision against recall, e.g. 0.7 for fewer "
+                    "false alarms. A value of 1.0 means nothing is ever called spam.")
 
     _check_message = field_validator("message")(_require_text)
 
 
 class BatchPredictRequest(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"messages": [SPAM_EXAMPLE, HAM_EXAMPLE]}]})
+
     messages: list[str] = Field(min_length=1, max_length=MAX_BATCH_SIZE,
                                 examples=[[SPAM_EXAMPLE, HAM_EXAMPLE]])
-    threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    threshold: float | None = Field(
+        default=None, ge=0.0, le=1.0,
+        description="Optional. Leave this out to use the service default (0.5).")
 
     @field_validator("messages")
     @classmethod

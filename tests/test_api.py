@@ -59,3 +59,10 @@ def test_batch_returns_one_prediction_per_message(client):
 def test_batch_rejects_an_oversized_request(client):
     response = client.post("/predict/batch", json={"messages": [HAM] * (MAX_BATCH_SIZE + 1)})
     assert response.status_code == 422
+
+
+def test_docs_example_does_not_prefill_a_threshold(client):
+    """Swagger fills the body from this example. If threshold appears here it gets
+    pre-filled with 1.0, which reads as "never spam" and makes the API look broken."""
+    schema = client.get("/openapi.json").json()["components"]["schemas"]["PredictRequest"]
+    assert schema["examples"] == [{"message": SPAM}]
