@@ -3,7 +3,8 @@
 A machine-learning project that classifies SMS messages as **spam** or **normal (ham)**.
 Built during the two-week *Advanced Applied Artificial Intelligence* training.
 
-**Current stage:** data cleaned and baseline models trained (Week 1).
+**Current stage:** data cleaned, four models compared, and the chosen model served
+over a FastAPI endpoint (Week 1 + API).
 
 ## Problem
 
@@ -39,15 +40,31 @@ The raw and cleaned data files are included in this repository. `src/prepare_dat
 
 Every decision and its numbers are in [`reports/data_quality_log.md`](reports/data_quality_log.md).
 
-## Baseline results
+## Model comparison
 
-Both models are trained on `train.csv` only. The test set is used once for the final result.
+All four models are trained on `train.csv` only. The model to ship is chosen on the
+**validation** split; the test split is reported once, for the final write-up.
+
+| Model | Split | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|---|
+| Dummy (always normal) | Validation | 88.2% | 0.0% | 0.0% | 0.00 |
+| TF-IDF + Multinomial Naive Bayes | Validation | 96.7% | 100.0% | 72.2% | 0.84 |
+| TF-IDF + Complement Naive Bayes | Validation | 97.6% | 90.9% | 88.9% | 0.90 |
+| **TF-IDF + Logistic Regression** | **Validation** | **97.6%** | **90.0%** | **90.0%** | **0.90** |
+
+**Chosen: TF-IDF + Logistic Regression.** Multinomial NB never raises a false alarm
+(100% precision) but misses 28% of spam. Complement NB and Logistic Regression are tied
+on validation F1 to within one message, and Logistic Regression wins the tie-break: it
+exposes a probability, so the precision/recall trade can be dialled with the decision
+threshold instead of being fixed by the choice of model. At a 0.70 threshold it reaches
+~95% precision on validation.
+
+Final result on the held-out test split:
 
 | Model | Split | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|---|
 | Dummy (always normal) | Test | 88.4% | 0.0% | 0.0% | 0.00 |
 | TF-IDF + Logistic Regression | Train | 99.5% | 96.3% | 99.5% | 0.98 |
-| TF-IDF + Logistic Regression | Validation | 97.6% | 90.0% | 90.0% | 0.90 |
 | TF-IDF + Logistic Regression | **Test** | **98.6%** | **94.3%** | **93.3%** | **0.94** |
 
 Confusion matrix, Logistic Regression on the test set (positive class = spam):
@@ -57,9 +74,13 @@ Confusion matrix, Logistic Regression on the test set (positive class = spam):
 | **Actually normal (676)** | 671 | 5 |
 | **Actually spam (89)** | 6 | 83 |
 
-**Why accuracy is not enough:** only 11.7% of messages are spam, so the Dummy model reaches 88% accuracy while catching no spam at all. We therefore judge models on precision, recall, F1 and the confusion matrix.
+**Why accuracy is not enough:** only 11.7% of messages are spam, so the Dummy model
+reaches 88% accuracy while catching no spam at all. It is kept as a reference floor only
+— its 0% precision and recall are the point. Models are judged on precision, recall, F1
+and the confusion matrix.
 
-All splits and confusion matrices: [`results/baseline_results.csv`](results/baseline_results.csv), [`results/confusion_matrices.md`](results/confusion_matrices.md).
+All splits and confusion matrices: [`results/baseline_results.csv`](results/baseline_results.csv),
+[`results/confusion_matrices.md`](results/confusion_matrices.md).
 
 ## How to run
 
@@ -69,9 +90,30 @@ pip install -r requirements.txt
 # 1. (optional) rebuild the cleaned data and splits from the raw file
 python src/prepare_data.py --uci data/raw/SMSSpamCollection --out data/processed --reports reports
 
-# 2. train and evaluate the baseline models
+# 2. train and compare the models; saves models/spam_classifier.joblib
 python src/train_baseline.py
+
+# 3. serve predictions (from the repository root)
+pip install -r api/requirements.txt
+uvicorn api.main:app --reload
+
+# 4. run the tests
+python -m pytest tests/ -q
 ```
+
+Then POST a message to the API:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"message": "Congratulations! You won a $1000 gift card. Call 08001234567 now"}'
+```
+
+```json
+{"label": "spam", "is_spam": true, "spam_probability": 0.9614, "threshold": 0.5}
+```
+
+Full API reference, including how to change the decision threshold: [`api/README.md`](api/README.md).
 
 Or open [`notebooks/SMS_Spam_Baseline_All_in_One.ipynb`](notebooks/SMS_Spam_Baseline_All_in_One.ipynb) in Google Colab and click **Runtime → Run all**. It downloads the data, cleans it and trains both baselines by itself.
 
@@ -82,22 +124,34 @@ sms-spam-detection/
 ├── data/
 │   ├── raw/SMSSpamCollection          original dataset (never edited)
 │   └── processed/                     cleaned data + train / val / test splits
+├── models/
+│   ├── spam_classifier.joblib         the fitted pipeline the API serves
+│   └── model_card.json                what was selected, its metrics, library versions
+├── api/                               FastAPI service (see api/README.md)
+│   ├── main.py                        app and routes
+│   ├── predictor.py                   loads the pipeline, returns predictions
+│   ├── schemas.py                     request / response contract
+│   └── config.py                      SPAM_* environment settings
 ├── notebooks/                         all-in-one Colab notebook
 ├── reports/data_quality_log.md        cleaning decisions with evidence
-├── results/                           baseline metrics and confusion matrices
+├── results/                           model metrics and confusion matrices
 ├── src/
+│   ├── text_normalizer.py             the cleaning rules (shared by training and the API)
 │   ├── prepare_data.py                cleaning and splitting
-│   └── train_baseline.py              Dummy + Logistic Regression baselines
+│   └── train_baseline.py              trains and compares the four models
+├── tests/                             pytest suite
 └── requirements.txt
 ```
 
 ## Limitations
 
 - The English data is from 2012, so modern scam types (fake parcel links, fake bank verification) are rare.
-- Precision on test (94.3%) is just below our 95% target.
+- Precision on test (94.3%) is just below our 95% target at the default 0.5 threshold. Raising the threshold to 0.70 reaches ~95% precision on validation, at the cost of recall.
+- `normalize()` applies the URL rule before the e-mail rule, so `emailtoken` appears in only 1 of 5,097 cleaned messages. Training and serving share this behaviour, so predictions are consistent; fixing the order would require retraining.
 
 ## Next steps
 
-- Compare more models and tune them on the validation set
-- Error analysis of missed spam and false alarms
-- Web page: paste an SMS and get *Spam / Not spam* with a confidence score
+- Error analysis of the 6 missed spam and 5 false alarms on the test split
+- Web page that calls `POST /predict`: paste an SMS, see *Spam / Not spam* and the score
+- Data dictionary for the 18 columns in the processed CSVs
+- Try the nine engineered numeric features (`has_url`, `digit_count`, `upper_ratio`, ...) alongside the text
