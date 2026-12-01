@@ -1,0 +1,47 @@
+{
+  "model_name": "TF-IDF + Logistic Regression",
+  "selected_on": {
+    "split": "val",
+    "metric": "f1"
+  },
+  "default_threshold": 0.5,
+  "trained_at": "2026-12-01T12:54:53+00:00",
+  "training_rows": 3567,
+  "versions": {
+    "python": "3.13.14",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1"
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.995,
+      "precision": 0.963,
+      "recall": 0.995,
+      "f1": 0.979,
+      "TN": 3133,
+      "FP": 16,
+      "FN": 2,
+      "TP": 416
+    },
+    "val": {
+      "accuracy": 0.976,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "TN": 666,
+      "FP": 9,
+      "FN": 9,
+      "TP": 81
+    },
+    "test": {
+      "accuracy": 0.986,
+      "precision": 0.943,
+      "recall": 0.933,
+      "f1": 0.938,
+      "TN": 671,
+      "FP": 5,
+      "FN": 6,
+      "TP": 83
+    }
+  }
+}

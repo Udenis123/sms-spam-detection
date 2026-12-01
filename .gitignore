@@ -4,4 +4,10 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
-models/
+.env
+
+# The trained pipeline and its model card are committed on purpose: the API needs
+# them to start, so a fresh clone can serve predictions without retraining first.
+models/*
+!models/spam_classifier.joblib
+!models/model_card.json
