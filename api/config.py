@@ -15,7 +15,6 @@ class Settings(BaseSettings):
     card_path: Path = REPO_ROOT / "models" / "model_card.json"
 
     # None means "use the default_threshold recorded in model_card.json", so the
-    # decision threshold is never defined in two places.
     threshold: float | None = Field(default=None, ge=0.0, le=1.0)
 
     cors_origins: list[str] = ["*"]
