@@ -66,3 +66,59 @@ def test_docs_example_does_not_prefill_a_threshold(client):
     pre-filled with 1.0, which reads as "never spam" and makes the API look broken."""
     schema = client.get("/openapi.json").json()["components"]["schemas"]["PredictRequest"]
     assert schema["examples"] == [{"message": SPAM}]
+
+
+def test_languages_endpoint_lists_kinyarwanda(client):
+    languages = client.get("/languages").json()["languages"]
+    codes = [language["code"] for language in languages]
+    assert codes[0] == "en", "English should be first, it is the default"
+    assert "rw" in codes
+    assert next(l for l in languages if l["code"] == "rw")["native_name"] == "Ikinyarwanda"
+
+
+def test_english_predict_reports_no_translation(client):
+    body = client.post("/predict", json={"message": SPAM, "language": "en"}).json()
+    assert body["was_translated"] is False
+    assert body["translated_text"] is None
+    assert body["source_language"] == "en"
+
+
+def test_translated_message_is_scored_and_reported(client, monkeypatch):
+    from api import translation
+
+    monkeypatch.setattr(
+        translation, "_providers",
+        lambda language: iter([("stub", type("S", (), {
+            "translate": staticmethod(lambda text: "You have won one hundred thousand francs! Call 0788123456 now")
+        })())]),
+    )
+    body = client.post(
+        "/predict",
+        json={"message": "Watsindiye amafaranga ibihumbi ijana! Hamagara 0788123456 ubu.", "language": "rw"},
+    ).json()
+    assert body["was_translated"] is True
+    assert body["source_language_name"] == "Kinyarwanda"
+    assert body["message"].startswith("Watsindiye"), "the original must be echoed back"
+    assert "won one hundred thousand" in body["translated_text"]
+    assert body["label"] == "spam"
+
+
+def test_a_translation_failure_is_not_scored(client, monkeypatch):
+    """Better a clear error than a prediction made on untranslated text."""
+    from api import translation
+
+    monkeypatch.setattr(
+        translation, "_providers",
+        lambda language: iter([("stub", type("S", (), {
+            "translate": staticmethod(lambda text: (_ for _ in ()).throw(RuntimeError("offline")))
+        })())]),
+    )
+    response = client.post("/predict", json={"message": "Muraho neza", "language": "rw"})
+    assert response.status_code == 502
+    assert "Could not translate" in response.json()["detail"]
+
+
+def test_unknown_language_is_rejected(client):
+    response = client.post("/predict", json={"message": SPAM, "language": "xx"})
+    assert response.status_code == 502
+    assert "not one of the supported languages" in response.json()["detail"]

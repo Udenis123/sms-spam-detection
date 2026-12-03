@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_MESSAGE_LENGTH = 2_000
 MAX_BATCH_SIZE = 200
+DEFAULT_LANGUAGE = "en"
 
 SPAM_EXAMPLE = "Congratulations! You have won a $1000 gift card. Call 08001234567 now to claim"
 HAM_EXAMPLE = "Hi, are we still meeting for lunch tomorrow?"
@@ -22,6 +23,10 @@ class PredictRequest(BaseModel):
     model_config = ConfigDict(json_schema_extra={"examples": [{"message": SPAM_EXAMPLE}]})
 
     message: str = Field(max_length=MAX_MESSAGE_LENGTH, examples=[SPAM_EXAMPLE])
+    language: str = Field(
+        default=DEFAULT_LANGUAGE,
+        description="Language the message is written in, from GET /languages. Anything "
+                    "other than 'en' is translated to English before scoring.")
     threshold: float | None = Field(
         default=None, ge=0.0, le=1.0,
         description="Optional. Leave this out and the service default (0.5) is used. "
@@ -40,6 +45,7 @@ class BatchPredictRequest(BaseModel):
     threshold: float | None = Field(
         default=None, ge=0.0, le=1.0,
         description="Optional. Leave this out to use the service default (0.5).")
+    language: str = Field(default=DEFAULT_LANGUAGE, description="Applies to every message in the batch.")
 
     @field_validator("messages")
     @classmethod
@@ -60,6 +66,12 @@ class Prediction(BaseModel):
     cleaned_text: str = Field(
         description="The message after the same cleaning used in training. Shown so a "
                     "surprising prediction can be traced back to what the model actually saw.")
+    source_language: str = DEFAULT_LANGUAGE
+    source_language_name: str = "English"
+    translated_text: str | None = Field(
+        default=None,
+        description="The English the model scored, when the message was translated. Null for English input.")
+    was_translated: bool = False
 
 
 class BatchPredictResponse(BaseModel):
@@ -75,3 +87,13 @@ class HealthResponse(BaseModel):
     active_threshold: float
     trained_at: str
     test_metrics: dict[str, float]
+
+
+class LanguageOption(BaseModel):
+    code: str
+    name: str
+    native_name: str
+
+
+class LanguagesResponse(BaseModel):
+    languages: list[LanguageOption]

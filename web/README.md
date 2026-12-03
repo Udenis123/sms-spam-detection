@@ -1,7 +1,8 @@
 # SMS Spam Detector — web UI
 
 A Vite + React + TypeScript single-page app that calls the FastAPI service in
-[`../api`](../api). Paste an SMS, get *Spam / Not spam* with the probability behind it.
+[`../api`](../api). Paste an SMS in any of twelve languages, get *Spam / Not spam* with
+the probability behind it.
 
 ## Run it
 
@@ -31,25 +32,48 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 ## What the page shows
 
-Three things, deliberately: the title, the message box, and the **Check** button.
+The message box, a language picker, and the **Check** button.
 
-Once you check a message, a verdict card appears below with the probability and a bar
-showing where the decision threshold sits, plus an expander with the cleaned text the
-model actually scored — useful when a prediction looks surprising.
+Once you check a message, a verdict card appears with the score as a ring that sweeps up
+to it, the verdict, and an expander holding the cleaned text the model actually scored —
+useful when a prediction looks surprising.
 
 The threshold is left to the service default (0.5), the value the reported metrics were
 measured at. To use a different one, set `SPAM_THRESHOLD` on the API.
+
+### Other languages
+
+The classifier reads English only. Pick a language other than English and the API
+translates the message first, then scores the translation. The card then shows the
+translation trail — what you typed, what it became — because a loose translation can
+change the verdict, and you should be able to see that rather than guess at it.
+
+Language is picked, never detected: `langdetect` reads Kinyarwanda as Swahili and Swahili
+as Indonesian, so auto-detection would quietly translate from the wrong language for the
+two that matter most here.
+
+### Motion
+
+Entrances and the score ring are **CSS animations**, not JavaScript ones. Each keyframe
+declares only `from`; the implicit `to` is the element's own resting style. That makes the
+resting style the visible one, so if the animation never runs — a tab backgrounded during
+load, where `requestAnimationFrame` is throttled, or `prefers-reduced-motion` — the content
+is simply there. A JS entrance starting at `opacity: 0` has no such floor and paints
+nothing. (This is not hypothetical: the first version used framer-motion and rendered a
+blank page under exactly that condition.)
 
 ## Layout
 
 ```
 src/
   lib/            api.ts (globalFetch + assertApiOk), api-base-url.ts, utils.ts (cn)
-  components/ui/  shadcn primitives: button, card, textarea
+  components/     AuroraBackground.tsx, ProbabilityRing.tsx
+  components/ui/  shadcn primitives: button, card, textarea, popover, command
   features/spam-check/
-                  api.ts     typed service over globalFetch
-                  hooks.ts   TanStack Query: useCheckMessage
-                  types.ts   Prediction, CheckMessageInput
+                  api.ts          typed services over globalFetch
+                  hooks.ts        TanStack Query: useCheckMessage, useLanguages
+                  types.ts        Prediction, CheckMessageInput, Language
+                  LanguageSelect  searchable combobox (Popover + cmdk)
                   MessageForm / VerdictCard
   pages/          SpamCheckerPage.tsx
 ```

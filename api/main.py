@@ -11,15 +11,35 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.config import get_settings
 from api.predictor import SpamPredictor
 from api.schemas import (BatchPredictRequest, BatchPredictResponse, HealthResponse,
-                         Prediction, PredictRequest)
+                         LanguageOption, LanguagesResponse, Prediction, PredictRequest)
+from api.translation import LANGUAGES, TranslationError, TranslationResult, translate_to_english
 
 RATE_METRICS = ("accuracy", "precision", "recall", "f1")
+
+
+def to_english(message: str, language: str) -> TranslationResult:
+    """Translate before scoring. A failure is reported rather than scored in the wrong language."""
+    try:
+        return translate_to_english(message, language)
+    except TranslationError as cause:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, detail=str(cause)) from cause
+
+
+def with_source(prediction: Prediction, original: str, translation: TranslationResult) -> Prediction:
+    """Report the message the user sent, plus what was actually scored."""
+    return prediction.model_copy(update={
+        "message": original,
+        "source_language": translation.language.code,
+        "source_language_name": translation.language.name,
+        "translated_text": translation.text if translation.was_translated else None,
+        "was_translated": translation.was_translated,
+    })
 
 
 @asynccontextmanager
@@ -71,13 +91,33 @@ def health(predictor: PredictorDep) -> HealthResponse:
     )
 
 
+@app.get("/languages", response_model=LanguagesResponse, tags=["meta"])
+def languages() -> LanguagesResponse:
+    """The languages a message can be written in. Anything but English is translated first."""
+    return LanguagesResponse(
+        languages=[
+            LanguageOption(code=language.code, name=language.name, native_name=language.native_name)
+            for language in LANGUAGES
+        ]
+    )
+
+
 @app.post("/predict", response_model=Prediction, tags=["predict"])
 def predict(payload: PredictRequest, predictor: PredictorDep) -> Prediction:
-    """Classify one message."""
-    return predictor.predict(payload.message, payload.threshold)
+    """Classify one message, translating it to English first when needed."""
+    translation = to_english(payload.message, payload.language)
+    prediction = predictor.predict(translation.text, payload.threshold)
+    return with_source(prediction, payload.message, translation)
 
 
 @app.post("/predict/batch", response_model=BatchPredictResponse, tags=["predict"])
 def predict_batch(payload: BatchPredictRequest, predictor: PredictorDep) -> BatchPredictResponse:
-    """Classify many messages in one request."""
-    return BatchPredictResponse(predictions=predictor.predict_many(payload.messages, payload.threshold))
+    """Classify many messages in one request, all in the same language."""
+    translations = [to_english(message, payload.language) for message in payload.messages]
+    predictions = predictor.predict_many([t.text for t in translations], payload.threshold)
+    return BatchPredictResponse(
+        predictions=[
+            with_source(prediction, original, translation)
+            for prediction, original, translation in zip(predictions, payload.messages, translations)
+        ]
+    )

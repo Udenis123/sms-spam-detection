@@ -124,6 +124,29 @@ curl -X POST http://127.0.0.1:8000/predict \
 
 Full API reference, including how to change the decision threshold: [`api/README.md`](api/README.md).
 
+### Messages in other languages
+
+The classifier is trained on English SMS only, so a message in another language is
+translated to English first and the translation is scored. Pass `language`:
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"message": "Watsindiye amafaranga ibihumbi ijana! Hamagara 0788123456 ubu.", "language": "rw"}'
+```
+
+```json
+{"label": "spam", "is_spam": true, "spam_probability": 0.9561, "threshold": 0.5,
+ "source_language_name": "Kinyarwanda", "was_translated": true,
+ "translated_text": "You have won one hundred thousand francs! Call 0788123456 now."}
+```
+
+`GET /languages` lists the twelve supported codes. The language is given, not detected:
+`langdetect` reads Kinyarwanda as Swahili and Swahili as Indonesian, so auto-detection
+would quietly translate from the wrong language for the two that matter most here.
+Translation needs an internet connection; when it fails the API returns 502 rather than
+scoring the message in the wrong language.
+
 Or open [`notebooks/SMS_Spam_Baseline_All_in_One.ipynb`](notebooks/SMS_Spam_Baseline_All_in_One.ipynb) in Google Colab and click **Runtime → Run all**. It downloads the data, cleans it and trains both baselines by itself.
 
 ## Project structure
@@ -139,12 +162,13 @@ sms-spam-detection/
 ├── api/                               FastAPI service (see api/README.md)
 │   ├── main.py                        app and routes
 │   ├── predictor.py                   loads the pipeline, returns predictions
+│   ├── translation.py                 the supported languages, message → English
 │   ├── schemas.py                     request / response contract
 │   └── config.py                      SPAM_* environment settings
 ├── web/                               React + Vite web page (see web/README.md)
 │   └── src/
 │       ├── lib/                       globalFetch API client
-│       ├── components/ui/             shadcn primitives
+│       ├── components/                background, score ring, shadcn primitives
 │       ├── features/spam-check/       services, query hooks, UI for the checker
 │       └── pages/                     SpamCheckerPage
 ├── notebooks/                         all-in-one Colab notebook
@@ -163,6 +187,7 @@ sms-spam-detection/
 - The English data is from 2012, so modern scam types (fake parcel links, fake bank verification) are rare.
 - Precision on test (94.3%) is just below our 95% target at the default 0.5 threshold. Raising the threshold to 0.70 reaches ~95% precision on validation, at the cost of recall.
 - `normalize()` applies the URL rule before the e-mail rule, so `emailtoken` appears in only 1 of 5,097 cleaned messages. Training and serving share this behaviour, so predictions are consistent; fixing the order would require retraining.
+- Non-English messages are scored through a machine translation, so the verdict is only as good as that translation. The API and the web page both report what was actually scored so this stays visible.
 
 ## Next steps
 

@@ -1,11 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Send } from "lucide-react";
-import { useForm } from "react-hook-form";
+import { Loader2, ShieldQuestion } from "lucide-react";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+
+import { LanguageSelect } from "./LanguageSelect";
+import { DEFAULT_LANGUAGE } from "./types";
 
 const MAX_MESSAGE_LENGTH = 2000;
 
@@ -15,6 +18,7 @@ const schema = z.object({
     .trim()
     .min(1, "Type or paste a message to check.")
     .max(MAX_MESSAGE_LENGTH, `Keep it under ${MAX_MESSAGE_LENGTH} characters.`),
+  language: z.string().min(2),
 });
 
 export type MessageFormValues = z.infer<typeof schema>;
@@ -28,14 +32,19 @@ export function MessageForm({ onSubmit, isPending }: MessageFormProps) {
   const {
     register,
     handleSubmit,
+    control,
+    watch,
     formState: { errors },
   } = useForm<MessageFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { message: "" },
+    defaultValues: { message: "", language: DEFAULT_LANGUAGE },
   });
 
+  const message = watch("message");
+  const language = watch("language");
+
   return (
-    <Card>
+    <Card className="transition-shadow duration-500 focus-within:shadow-[0_0_0_1px_hsl(var(--primary)/0.4),0_18px_50px_-12px_hsl(var(--primary)/0.35)]">
       <CardContent className="pt-5 sm:pt-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <label htmlFor="message" className="sr-only">
@@ -47,11 +56,32 @@ export function MessageForm({ onSubmit, isPending }: MessageFormProps) {
             aria-invalid={Boolean(errors.message)}
             {...register("message")}
           />
-          {errors.message && <p className="text-sm text-spam">{errors.message.message}</p>}
-          <Button type="submit" size="lg" disabled={isPending} className="w-full">
-            {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
-            {isPending ? "Checking…" : "Check"}
-          </Button>
+
+          <div className="flex items-center justify-between gap-3 text-xs sm:text-sm">
+            <span key={errors.message?.message ?? "none"} className="animate-rise text-spam">
+              {errors.message?.message}
+            </span>
+            <span className="shrink-0 tabular-nums text-muted-foreground">
+              {message.length} / {MAX_MESSAGE_LENGTH}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <Controller
+              name="language"
+              control={control}
+              render={({ field }) => <LanguageSelect value={field.value} onChange={field.onChange} />}
+            />
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isPending}
+              className="w-full transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
+            >
+              {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldQuestion className="h-5 w-5" />}
+              {isPending ? (language === DEFAULT_LANGUAGE ? "Checking…" : "Translating…") : "Check"}
+            </Button>
+          </div>
         </form>
       </CardContent>
     </Card>

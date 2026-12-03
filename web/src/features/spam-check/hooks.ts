@@ -1,7 +1,16 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { checkMessage } from "./api";
+import { checkMessage, getLanguages } from "./api";
+
+export function useLanguages() {
+  return useQuery({
+    queryKey: ["languages"],
+    queryFn: getLanguages,
+    staleTime: Infinity,
+    retry: false,
+  });
+}
 
 export function useCheckMessage() {
   return useMutation({
