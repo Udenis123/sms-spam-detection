@@ -1,4 +1,5 @@
 # Serving dependencies. Training also needs the packages in ../requirements.txt.
+# this must be installed before you starting this project 
 fastapi==0.165.0
 uvicorn[standard]==0.55.0
 pydantic-settings==2.16.3
