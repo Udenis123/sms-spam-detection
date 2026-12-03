@@ -12,7 +12,6 @@ import { useIsTyping } from "@/hooks/useIsTyping";
 import type { UiStrings } from "@/i18n/strings";
 
 import { LanguageSelect } from "./LanguageSelect";
-import { DEFAULT_LANGUAGE } from "./types";
 
 const MAX_MESSAGE_LENGTH = 2000;
 
@@ -88,7 +87,7 @@ export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageForm
               className="w-full transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
             >
               {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldQuestion className="h-5 w-5" />}
-              {isPending ? (language === DEFAULT_LANGUAGE ? t.checking : t.translating) : t.check}
+              {isPending ? t.analysing : t.check}
             </Button>
           </div>
         </form>

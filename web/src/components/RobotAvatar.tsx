@@ -6,7 +6,7 @@ export type RobotState = "idle" | "reading" | "thinking" | "spam" | "safe";
 const CAPTION_KEYS: Record<RobotState, keyof UiStrings> = {
   idle: "robotIdle",
   reading: "robotReading",
-  thinking: "robotThinking",
+  thinking: "analysing",
   spam: "robotSpam",
   safe: "robotSafe",
 };
