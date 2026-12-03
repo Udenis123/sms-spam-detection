@@ -126,3 +126,214 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@layer components {
+  /* The robot. Every state is CSS keyed off `data-state`, so the face animates
+     without JavaScript and still reads correctly if animation never runs. */
+  .robot {
+    --robot: hsl(var(--primary));
+    color: var(--robot);
+    overflow: visible;
+  }
+
+  .robot[data-state="spam"] {
+    --robot: hsl(var(--spam));
+  }
+
+  .robot[data-state="safe"] {
+    --robot: hsl(var(--safe));
+  }
+
+  .robot-head {
+    animation: robot-bob 3.6s ease-in-out infinite;
+  }
+
+  .robot[data-state="thinking"] .robot-head {
+    animation: robot-bob 1.1s ease-in-out infinite;
+  }
+
+  .robot[data-state="spam"] .robot-head {
+    animation: robot-alarm 0.5s ease-in-out 3;
+  }
+
+  .robot-shell {
+    fill: hsl(var(--card));
+    stroke: var(--robot);
+  }
+
+  .robot-visor {
+    fill: hsl(var(--background));
+  }
+
+  .robot-ear,
+  .robot-bulb {
+    fill: var(--robot);
+  }
+
+  .robot-antenna {
+    stroke: var(--robot);
+  }
+
+  .robot-bulb {
+    animation: robot-glow 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .robot[data-state="reading"] .robot-bulb {
+    animation: robot-glow 1s ease-in-out infinite;
+  }
+
+  .robot[data-state="thinking"] .robot-bulb {
+    animation: robot-glow 0.45s ease-in-out infinite;
+  }
+
+  /* Blinking scales the whole eye group, pupil included. */
+  .robot-eye {
+    animation: robot-blink 5.2s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .robot-pupil {
+    fill: var(--robot);
+    filter: drop-shadow(0 0 5px var(--robot));
+  }
+
+  .robot[data-state="reading"] .robot-pupil {
+    animation: robot-read 1.9s ease-in-out infinite;
+  }
+
+  .robot[data-state="thinking"] .robot-pupil {
+    animation: robot-search 1.3s linear infinite;
+  }
+
+  .robot-mouth {
+    color: var(--robot);
+    stroke: var(--robot);
+  }
+
+  /* The classic three-dot wait, so "analysing" reads at a glance. */
+  .robot-dots circle {
+    animation: robot-dot 1.1s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .robot-dots circle:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+
+  .robot-dots circle:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+
+  .robot-caption {
+    color: hsl(var(--muted-foreground));
+    transition: color 0.3s ease;
+  }
+
+  .robot[data-state="spam"] ~ .robot-caption {
+    color: hsl(var(--spam));
+  }
+
+  .robot[data-state="safe"] ~ .robot-caption {
+    color: hsl(var(--safe));
+  }
+}
+
+@keyframes robot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes robot-alarm {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes robot-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes robot-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Sweep right along a line, then snap back and drop to the next one. */
+@keyframes robot-read {
+  0% {
+    transform: translate(-5px, -1.5px);
+  }
+  42% {
+    transform: translate(5px, -1.5px);
+  }
+  50% {
+    transform: translate(-5px, 1.5px);
+  }
+  92% {
+    transform: translate(5px, 1.5px);
+  }
+  100% {
+    transform: translate(-5px, -1.5px);
+  }
+}
+
+@keyframes robot-search {
+  0% {
+    transform: translate(3.5px, 0);
+  }
+  25% {
+    transform: translate(0, 3.5px);
+  }
+  50% {
+    transform: translate(-3.5px, 0);
+  }
+  75% {
+    transform: translate(0, -3.5px);
+  }
+  100% {
+    transform: translate(3.5px, 0);
+  }
+}
+
+@keyframes robot-dot {
+  0%,
+  60%,
+  100% {
+    transform: scale(0.7);
+    opacity: 0.4;
+  }
+  30% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}

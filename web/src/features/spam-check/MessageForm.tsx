@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, ShieldQuestion } from "lucide-react";
+import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useIsTyping } from "@/hooks/useIsTyping";
 
 import { LanguageSelect } from "./LanguageSelect";
 import { DEFAULT_LANGUAGE } from "./types";
@@ -26,9 +28,11 @@ export type MessageFormValues = z.infer<typeof schema>;
 interface MessageFormProps {
   onSubmit: (values: MessageFormValues) => void;
   isPending: boolean;
+  /** The textarea lives here, so typing is detected here and reported up. */
+  onTypingChange: (isTyping: boolean) => void;
 }
 
-export function MessageForm({ onSubmit, isPending }: MessageFormProps) {
+export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageFormProps) {
   const {
     register,
     handleSubmit,
@@ -42,6 +46,11 @@ export function MessageForm({ onSubmit, isPending }: MessageFormProps) {
 
   const message = watch("message");
   const language = watch("language");
+  const isTyping = useIsTyping(message);
+
+  useEffect(() => {
+    onTypingChange(isTyping);
+  }, [isTyping, onTypingChange]);
 
   return (
     <Card className="transition-shadow duration-500 focus-within:shadow-[0_0_0_1px_hsl(var(--primary)/0.4),0_18px_50px_-12px_hsl(var(--primary)/0.35)]">

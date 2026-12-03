@@ -32,7 +32,28 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 ## What the page shows
 
-The message box, a language picker, and the **Check** button.
+A robot, the message box, a language picker, and the **Check** button.
+
+### The robot
+
+The model, with a face. It has five states, and they are how the page says what it is
+doing without a paragraph of text:
+
+| State | When | What it does |
+|---|---|---|
+| `idle` | nothing happening | slow bob, occasional blink, antenna glowing softly |
+| `reading` | while you are typing | pupils sweep left-to-right and drop a line, faster antenna |
+| `thinking` | while the API is scoring | pupils orbit, mouth becomes three pulsing dots |
+| `spam` | verdict is spam | turns red, frowns, gives a short alarmed shake |
+| `safe` | verdict is not spam | turns green and smiles |
+
+Typing is detected in `MessageForm` (it owns the textarea) by `useIsTyping`, and reported
+up; `SpamCheckerPage` derives the state from typing, pending and the last verdict, in that
+order of precedence.
+
+A local English check answers in a few milliseconds, so `useMinimumDuration` holds
+`thinking` on screen for 750 ms. The floor is for the person reading the page, not the
+model — without it the state would flash past unseen and the page would look inert.
 
 Once you check a message, a verdict card appears with the score as a ring that sweeps up
 to it, the verdict, and an expander holding the cleaned text the model actually scored —
@@ -54,7 +75,8 @@ two that matter most here.
 
 ### Motion
 
-Entrances and the score ring are **CSS animations**, not JavaScript ones. Each keyframe
+Entrances, the score ring and every robot state are **CSS animations**, not JavaScript
+ones. Each keyframe
 declares only `from`; the implicit `to` is the element's own resting style. That makes the
 resting style the visible one, so if the animation never runs — a tab backgrounded during
 load, where `requestAnimationFrame` is throttled, or `prefers-reduced-motion` — the content
@@ -67,7 +89,8 @@ blank page under exactly that condition.)
 ```
 src/
   lib/            api.ts (globalFetch + assertApiOk), api-base-url.ts, utils.ts (cn)
-  components/     AuroraBackground.tsx, ProbabilityRing.tsx
+  components/     AuroraBackground.tsx, ProbabilityRing.tsx, RobotAvatar.tsx
+  hooks/          useIsTyping.ts, useMinimumDuration.ts
   components/ui/  shadcn primitives: button, card, textarea, popover, command
   features/spam-check/
                   api.ts          typed services over globalFetch
