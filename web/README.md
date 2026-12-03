@@ -19,8 +19,7 @@ cd web && npm install && npm run dev
 
 Then open <http://localhost:5173>.
 
-If the API is not running the header shows **API offline** instead of the model metrics,
-and checking a message shows a toast telling you how to start it.
+If the API is not running, checking a message shows a toast telling you how to start it.
 
 ## Configuration
 
@@ -32,27 +31,26 @@ VITE_API_BASE_URL=http://127.0.0.1:8000
 
 ## What the page shows
 
-- **Header** — live `GET /health`: which model is loaded and its test metrics, so the page
-  always reports what is actually being served rather than numbers typed into the HTML.
-- **Message box** — free text, with three one-click examples and a character counter.
-- **Threshold** — a searchable select of the useful cut-offs (0.30 / 0.50 / 0.70 / 0.90).
-  Sent as `threshold` on the request; leaving it at 0.50 matches the reported metrics.
-- **Verdict** — spam or not, the probability, and a bar with the threshold marked on it so
-  the decision is explainable rather than asserted.
-- **"What the model actually read"** — the cleaned text the model scored, with links, phone
-  numbers and digits replaced by tokens. Useful when a prediction looks surprising.
+Three things, deliberately: the title, the message box, and the **Check** button.
+
+Once you check a message, a verdict card appears below with the probability and a bar
+showing where the decision threshold sits, plus an expander with the cleaned text the
+model actually scored — useful when a prediction looks surprising.
+
+The threshold is left to the service default (0.5), the value the reported metrics were
+measured at. To use a different one, set `SPAM_THRESHOLD` on the API.
 
 ## Layout
 
 ```
 src/
   lib/            api.ts (globalFetch + assertApiOk), api-base-url.ts, utils.ts (cn)
-  components/ui/  shadcn primitives: button, card, textarea, badge, popover, command
+  components/ui/  shadcn primitives: button, card, textarea
   features/spam-check/
-                  api.ts     typed services over globalFetch
-                  hooks.ts   TanStack Query: useHealth, useCheckMessage
-                  types.ts   Prediction, Health, threshold options
-                  MessageForm / ThresholdSelect / VerdictCard / ModelInfo
+                  api.ts     typed service over globalFetch
+                  hooks.ts   TanStack Query: useCheckMessage
+                  types.ts   Prediction, CheckMessageInput
+                  MessageForm / VerdictCard
   pages/          SpamCheckerPage.tsx
 ```
 
