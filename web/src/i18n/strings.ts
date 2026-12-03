@@ -30,11 +30,12 @@ export interface UiStrings {
   languageLoading: string;
 
   spamScore: string;
+  notSpamScore: string;
   verdict: string;
   spam: string;
   notSpam: string;
   cutoffAbove: (threshold: string) => string;
-  cutoffBelow: (threshold: string) => string;
+  cutoffBelow: (spamScore: string, threshold: string) => string;
 
   translatedFrom: (language: string) => string;
   translationNote: string;
@@ -66,11 +67,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "No language matches.",
     languageLoading: "Loading…",
     spamScore: "Spam score",
+    notSpamScore: "Not spam score",
     verdict: "Verdict",
     spam: "Spam",
     notSpam: "Not spam",
     cutoffAbove: (t) => `The score is at or above the ${t} cut-off.`,
-    cutoffBelow: (t) => `The score is below the ${t} cut-off.`,
+    cutoffBelow: (p, t) => `Its spam score is ${p}, below the ${t} cut-off.`,
     translatedFrom: (l) => `Translated from ${l}`,
     translationNote:
       "The model reads English only, so it scored the translation. A loose translation can change the result.",
@@ -83,12 +85,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
 
   rw: {
     dir: "ltr",
-    title: "Kugenzura Spam ya SMS",
+    title: "Kureba niba SMS yizewe",
     robotIdle: "Ndategereje",
     robotReading: "Ndasoma ubutumwa bwawe…",
     robotThinking: "Ndasesengura…",
-    robotSpam: "Ndibwira ko ari spam",
-    robotSafe: "Ubu butumwa busa neza",
+    robotSpam: "Ndibwira ko SMS itizewe",
+    robotSafe: "Iyi SMS irizewe",
     messageLabel: "Ubutumwa bugufi",
     messagePlaceholder: "Shyira ubutumwa hano…",
     messageRequired: "Andika cyangwa ushyire ubutumwa bugenzurwa.",
@@ -100,12 +102,13 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageSearch: "Shakisha indimi…",
     languageEmpty: "Nta rurimi ruhuye.",
     languageLoading: "Birimo gupakirwa…",
-    spamScore: "Amanota ya spam",
+    spamScore: "Ikigero cyo kutizerwa",
+    notSpamScore: "Ikigero cyo kwizerwa",
     verdict: "Umwanzuro",
-    spam: "Spam",
-    notSpam: "Si spam",
-    cutoffAbove: (t) => `Amanota ari hejuru cyangwa angana n'urugero rwa ${t}.`,
-    cutoffBelow: (t) => `Amanota ari munsi y'urugero rwa ${t}.`,
+    spam: "SMS ntago yizewe",
+    notSpam: "SMS irizewe",
+    cutoffAbove: (t) => `Ikigero cya spam kiri hejuru cyangwa kingana n'urugero rwa ${t}.`,
+    cutoffBelow: (p, t) => `Ikigero cya spam ni ${p}, kiri munsi y'urugero rwa ${t}.`,
     translatedFrom: (l) => `Byahinduwe bivuye muri ${l}`,
     translationNote:
       "Iyi moderi isoma Icyongereza gusa, bityo yasesenguye ubuhinduzi. Ubuhinduzi butari bwo bushobora guhindura umwanzuro.",
@@ -136,11 +139,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Aucune langue ne correspond.",
     languageLoading: "Chargement…",
     spamScore: "Score de spam",
+    notSpamScore: "Score de confiance",
     verdict: "Verdict",
     spam: "Spam",
     notSpam: "Pas un spam",
     cutoffAbove: (t) => `Le score atteint ou dépasse le seuil de ${t}.`,
-    cutoffBelow: (t) => `Le score est inférieur au seuil de ${t}.`,
+    cutoffBelow: (p, t) => `Son score de spam est de ${p}, sous le seuil de ${t}.`,
     translatedFrom: (l) => `Traduit depuis : ${l}`,
     translationNote:
       "Le modèle ne lit que l'anglais : il a donc évalué la traduction. Une traduction approximative peut changer le résultat.",
@@ -171,11 +175,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Hakuna lugha inayolingana.",
     languageLoading: "Inapakia…",
     spamScore: "Alama ya spam",
+    notSpamScore: "Alama ya usalama",
     verdict: "Uamuzi",
     spam: "Spam",
     notSpam: "Si spam",
     cutoffAbove: (t) => `Alama iko sawa au juu ya kiwango cha ${t}.`,
-    cutoffBelow: (t) => `Alama iko chini ya kiwango cha ${t}.`,
+    cutoffBelow: (p, t) => `Alama yake ya spam ni ${p}, chini ya kiwango cha ${t}.`,
     translatedFrom: (l) => `Imetafsiriwa kutoka ${l}`,
     translationNote:
       "Modeli husoma Kiingereza pekee, kwa hivyo ilikagua tafsiri. Tafsiri isiyo sahihi inaweza kubadilisha matokeo.",
@@ -206,11 +211,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Nta rurimi ruhuye.",
     languageLoading: "Biriko birapakirwa…",
     spamScore: "Amanota ya spam",
+    notSpamScore: "Ikigero co kwizerwa",
     verdict: "Ingingo",
     spam: "Spam",
     notSpam: "Si spam",
     cutoffAbove: (t) => `Amanota ari hejuru canke angana n'urugero rwa ${t}.`,
-    cutoffBelow: (t) => `Amanota ari munsi y'urugero rwa ${t}.`,
+    cutoffBelow: (p, t) => `Ikigero ca spam ni ${p}, kiri munsi y'urugero rwa ${t}.`,
     translatedFrom: (l) => `Vyahinduwe bivuye muri ${l}`,
     translationNote:
       "Iyi moderi isoma Icongereza gusa, ni co gituma yasesenguye impinduro. Impinduro itari yo ishobora guhindura ingingo.",
@@ -241,11 +247,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Tewali lulimi lutuukagana.",
     languageLoading: "Etikkibwa…",
     spamScore: "Omuwendo gwa spam",
+    notSpamScore: "Omuwendo gw'obwesigwa",
     verdict: "Ekisalwawo",
     spam: "Spam",
     notSpam: "Si spam",
     cutoffAbove: (t) => `Omuwendo guli ku oba waggulu w'ekipimo kya ${t}.`,
-    cutoffBelow: (t) => `Omuwendo guli wansi w'ekipimo kya ${t}.`,
+    cutoffBelow: (p, t) => `Omuwendo gwa spam guli ${p}, wansi w'ekipimo kya ${t}.`,
     translatedFrom: (l) => `Kivvuunuddwa okuva mu ${l}`,
     translationNote:
       "Omutindo gusoma Olungereza lwokka, bw'atyo gwakebera enkyusa. Enkyusa etali ntuufu esobola okukyusa ekivuddemu.",
@@ -276,11 +283,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Ningún idioma coincide.",
     languageLoading: "Cargando…",
     spamScore: "Puntuación de spam",
+    notSpamScore: "Puntuación de confianza",
     verdict: "Veredicto",
     spam: "Spam",
     notSpam: "No es spam",
     cutoffAbove: (t) => `La puntuación alcanza o supera el umbral de ${t}.`,
-    cutoffBelow: (t) => `La puntuación está por debajo del umbral de ${t}.`,
+    cutoffBelow: (p, t) => `Su puntuación de spam es ${p}, por debajo del umbral de ${t}.`,
     translatedFrom: (l) => `Traducido del ${l}`,
     translationNote:
       "El modelo solo lee inglés, así que evaluó la traducción. Una traducción imprecisa puede cambiar el resultado.",
@@ -311,11 +319,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Nenhum idioma corresponde.",
     languageLoading: "A carregar…",
     spamScore: "Pontuação de spam",
+    notSpamScore: "Pontuação de confiança",
     verdict: "Veredicto",
     spam: "Spam",
     notSpam: "Não é spam",
     cutoffAbove: (t) => `A pontuação atinge ou ultrapassa o limiar de ${t}.`,
-    cutoffBelow: (t) => `A pontuação está abaixo do limiar de ${t}.`,
+    cutoffBelow: (p, t) => `A sua pontuação de spam é ${p}, abaixo do limiar de ${t}.`,
     translatedFrom: (l) => `Traduzido de ${l}`,
     translationNote:
       "O modelo lê apenas inglês, por isso avaliou a tradução. Uma tradução pouco rigorosa pode mudar o resultado.",
@@ -346,11 +355,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "لا توجد لغة مطابقة.",
     languageLoading: "جارٍ التحميل…",
     spamScore: "درجة الإزعاج",
+    notSpamScore: "درجة الثقة",
     verdict: "الحكم",
     spam: "مزعجة",
     notSpam: "غير مزعجة",
     cutoffAbove: (t) => `الدرجة تساوي عتبة ${t} أو تتجاوزها.`,
-    cutoffBelow: (t) => `الدرجة أقل من عتبة ${t}.`,
+    cutoffBelow: (p, t) => `درجة الإزعاج لديها ${p}، أقل من عتبة ${t}.`,
     translatedFrom: (l) => `مُترجمة من ${l}`,
     translationNote:
       "النموذج يقرأ الإنجليزية فقط، لذلك قيّم الترجمة. الترجمة غير الدقيقة قد تغيّر النتيجة.",
@@ -381,11 +391,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "Keine Sprache gefunden.",
     languageLoading: "Lädt…",
     spamScore: "Spam-Wert",
+    notSpamScore: "Vertrauenswert",
     verdict: "Urteil",
     spam: "Spam",
     notSpam: "Kein Spam",
     cutoffAbove: (t) => `Der Wert liegt auf oder über der Schwelle von ${t}.`,
-    cutoffBelow: (t) => `Der Wert liegt unter der Schwelle von ${t}.`,
+    cutoffBelow: (p, t) => `Ihr Spam-Wert liegt bei ${p}, unter der Schwelle von ${t}.`,
     translatedFrom: (l) => `Übersetzt aus dem ${l}`,
     translationNote:
       "Das Modell liest nur Englisch und hat daher die Übersetzung bewertet. Eine ungenaue Übersetzung kann das Ergebnis verändern.",
@@ -416,11 +427,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "没有匹配的语言。",
     languageLoading: "加载中…",
     spamScore: "垃圾分数",
+    notSpamScore: "可信分数",
     verdict: "判定",
     spam: "垃圾短信",
     notSpam: "正常短信",
     cutoffAbove: (t) => `分数达到或超过 ${t} 的阈值。`,
-    cutoffBelow: (t) => `分数低于 ${t} 的阈值。`,
+    cutoffBelow: (p, t) => `其垃圾分数为 ${p}，低于 ${t} 的阈值。`,
     translatedFrom: (l) => `译自${l}`,
     translationNote: "模型只读英文，因此评分的是译文。译文不准确可能改变结果。",
     cleanedTitle: "模型实际读到的内容",
@@ -449,11 +461,12 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     languageEmpty: "कोई भाषा नहीं मिली।",
     languageLoading: "लोड हो रहा है…",
     spamScore: "स्पैम स्कोर",
+    notSpamScore: "भरोसे का स्कोर",
     verdict: "निर्णय",
     spam: "स्पैम",
     notSpam: "स्पैम नहीं",
     cutoffAbove: (t) => `स्कोर ${t} की सीमा पर या उससे ऊपर है।`,
-    cutoffBelow: (t) => `स्कोर ${t} की सीमा से नीचे है।`,
+    cutoffBelow: (p, t) => `इसका स्पैम स्कोर ${p} है, जो ${t} की सीमा से नीचे है।`,
     translatedFrom: (l) => `${l} से अनूदित`,
     translationNote:
       "मॉडल केवल अंग्रेज़ी पढ़ता है, इसलिए उसने अनुवाद को आँका। ढीला अनुवाद परिणाम बदल सकता है।",

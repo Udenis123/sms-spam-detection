@@ -6,6 +6,7 @@ const RADIUS = (SIZE - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 interface ProbabilityRingProps {
+  /** Already the number to display: the spam score, or its complement when clean. */
   value: number;
   isSpam: boolean;
 }
@@ -20,6 +21,7 @@ interface ProbabilityRingProps {
 export function ProbabilityRing({ value, isSpam }: ProbabilityRingProps) {
   const t = useStrings();
   const percent = value * 100;
+  const caption = isSpam ? t.spamScore : t.notSpamScore;
   const colour = isSpam ? "hsl(var(--spam))" : "hsl(var(--safe))";
 
   return (
@@ -29,7 +31,7 @@ export function ProbabilityRing({ value, isSpam }: ProbabilityRingProps) {
         height={SIZE}
         className="-rotate-90"
         role="img"
-        aria-label={`${percent.toFixed(1)}% spam probability`}
+        aria-label={`${percent.toFixed(1)}% — ${caption}`}
       >
         <circle
           cx={SIZE / 2}
@@ -56,12 +58,15 @@ export function ProbabilityRing({ value, isSpam }: ProbabilityRingProps) {
           }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      {/* px-7 keeps the caption inside the ring; longer translations wrap rather than clip. */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center px-7">
         <span className="text-4xl font-extrabold tabular-nums tracking-tight">
           {percent.toFixed(1)}
           <span className="text-2xl">%</span>
         </span>
-        <span className="text-center text-xs uppercase tracking-wider text-muted-foreground">{t.spamScore}</span>
+        <span className="text-balance text-center text-[0.65rem] font-medium uppercase leading-tight tracking-wide text-muted-foreground">
+          {caption}
+        </span>
       </div>
     </div>
   );

@@ -59,6 +59,13 @@ Once you check a message, a verdict card appears with the score as a ring that s
 to it, the verdict, and an expander holding the cleaned text the model actually scored —
 useful when a prediction looks surprising.
 
+The ring shows confidence in the verdict you actually got, not always the spam
+probability: a message scored 6.4% spam reads as **93.6% — not spam score**, because
+"6.4%" under a green "Not spam" invites the reader to think the number disagrees with the
+verdict. The underlying spam score is never hidden — the sentence below still says
+*"Its spam score is 6.4%, below the 0.50 cut-off"*, since the threshold applies to that
+number and nothing else.
+
 The threshold is left to the service default (0.5), the value the reported metrics were
 measured at. To use a different one, set `SPAM_THRESHOLD` on the API.
 

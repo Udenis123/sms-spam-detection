@@ -20,6 +20,10 @@ export function VerdictCard({ prediction }: { prediction: Prediction }) {
   const sourceName =
     languages?.find((language) => language.code === source_language)?.native_name ?? source_language_name;
   const cutoff = threshold.toFixed(2);
+  const spamPercent = `${(spam_probability * 100).toFixed(1)}%`;
+
+  // Show confidence in the verdict actually given: 6.4% spam reads better as 93.6% clean.
+  const ringValue = is_spam ? spam_probability : 1 - spam_probability;
 
   return (
     <div className="animate-rise">
@@ -32,7 +36,7 @@ export function VerdictCard({ prediction }: { prediction: Prediction }) {
         />
         <CardContent className="pt-6">
           <div className="animate-rise flex flex-col items-center gap-6 [animation-delay:120ms] sm:flex-row sm:items-center sm:gap-8">
-            <ProbabilityRing value={spam_probability} isSpam={is_spam} />
+            <ProbabilityRing value={ringValue} isSpam={is_spam} />
 
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <span
@@ -53,7 +57,7 @@ export function VerdictCard({ prediction }: { prediction: Prediction }) {
                 {is_spam ? t.spam : t.notSpam}
               </p>
               <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-                {is_spam ? t.cutoffAbove(cutoff) : t.cutoffBelow(cutoff)}
+                {is_spam ? t.cutoffAbove(cutoff) : t.cutoffBelow(spamPercent, cutoff)}
               </p>
             </div>
           </div>
