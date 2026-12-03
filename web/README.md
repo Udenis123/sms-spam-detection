@@ -55,16 +55,18 @@ A local English check answers in a few milliseconds, so `useMinimumDuration` hol
 `thinking` on screen for 750 ms. The floor is for the person reading the page, not the
 model — without it the state would flash past unseen and the page would look inert.
 
-Once you check a message, a verdict card appears with the score as a ring that sweeps up
-to it, the verdict, and an expander holding the cleaned text the model actually scored —
-useful when a prediction looks surprising.
+Once you check a message, a verdict card appears: a ring that sweeps up to the score, and
+the verdict. That is all it says.
 
 The ring shows confidence in the verdict you actually got, not always the spam
 probability: a message scored 6.4% spam reads as **93.6% — not spam score**, because
 "6.4%" under a green "Not spam" invites the reader to think the number disagrees with the
-verdict. The underlying spam score is never hidden — the sentence below still says
-*"Its spam score is 6.4%, below the 0.50 cut-off"*, since the threshold applies to that
-number and nothing else.
+verdict.
+
+The threshold arithmetic, the translation trail and the cleaned token text used to sit on
+this card too. They explained the model to a reader who had not asked. They are all still
+in the `POST /predict` response for anyone who wants them — see
+[`api/README.md`](../api/README.md).
 
 The threshold is left to the service default (0.5), the value the reported metrics were
 measured at. To use a different one, set `SPAM_THRESHOLD` on the API.

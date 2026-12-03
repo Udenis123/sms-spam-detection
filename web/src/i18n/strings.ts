@@ -32,14 +32,6 @@ export interface UiStrings {
   verdict: string;
   spam: string;
   notSpam: string;
-  cutoffAbove: (threshold: string) => string;
-  cutoffBelow: (spamScore: string, threshold: string) => string;
-
-  translatedFrom: (language: string) => string;
-  translationNote: string;
-  cleanedTitle: string;
-  cleanedEmpty: string;
-  cleanedNote: string;
 
   apiUnreachable: (url: string) => string;
 }
@@ -67,15 +59,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Verdict",
     spam: "Spam",
     notSpam: "Not spam",
-    cutoffAbove: (t) => `The score is at or above the ${t} cut-off.`,
-    cutoffBelow: (p, t) => `Its spam score is ${p}, below the ${t} cut-off.`,
-    translatedFrom: (l) => `Translated from ${l}`,
-    translationNote:
-      "The model reads English only, so it scored the translation. A loose translation can change the result.",
-    cleanedTitle: "What the model actually read",
-    cleanedEmpty: "nothing left after cleaning",
-    cleanedNote:
-      "Links, phone numbers, money amounts and digits become tokens before scoring, exactly as in training.",
     apiUnreachable: (url) => `Cannot reach the API at ${url}. Is it running?`,
   },
 
@@ -101,15 +84,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Umwanzuro",
     spam: "SMS ntago yizewe",
     notSpam: "SMS irizewe",
-    cutoffAbove: (t) => `Ikigero cya spam kiri hejuru cyangwa kingana n'urugero rwa ${t}.`,
-    cutoffBelow: (p, t) => `Ikigero cya spam ni ${p}, kiri munsi y'urugero rwa ${t}.`,
-    translatedFrom: (l) => `Byahinduwe bivuye muri ${l}`,
-    translationNote:
-      "Iyi moderi isoma Icyongereza gusa, bityo yasesenguye ubuhinduzi. Ubuhinduzi butari bwo bushobora guhindura umwanzuro.",
-    cleanedTitle: "Icyo moderi yasomye koko",
-    cleanedEmpty: "nta kintu gisigaye nyuma yo gusukura",
-    cleanedNote:
-      "Amahuza, nimero za telefoni, amafaranga n'imibare bihinduka ibimenyetso mbere yo gusesengura, nk'uko byagenze mu myitozo.",
     apiUnreachable: (url) => `Ntibishoboka kugera kuri API kuri ${url}. Ese irakora?`,
   },
 
@@ -135,15 +109,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Verdict",
     spam: "Spam",
     notSpam: "Pas un spam",
-    cutoffAbove: (t) => `Le score atteint ou dépasse le seuil de ${t}.`,
-    cutoffBelow: (p, t) => `Son score de spam est de ${p}, sous le seuil de ${t}.`,
-    translatedFrom: (l) => `Traduit depuis : ${l}`,
-    translationNote:
-      "Le modèle ne lit que l'anglais : il a donc évalué la traduction. Une traduction approximative peut changer le résultat.",
-    cleanedTitle: "Ce que le modèle a réellement lu",
-    cleanedEmpty: "il ne reste rien après le nettoyage",
-    cleanedNote:
-      "Les liens, numéros de téléphone, montants et chiffres deviennent des jetons avant l'évaluation, exactement comme à l'entraînement.",
     apiUnreachable: (url) => `Impossible de joindre l'API à ${url}. Est-elle démarrée ?`,
   },
 
@@ -169,15 +134,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Uamuzi",
     spam: "Spam",
     notSpam: "Si spam",
-    cutoffAbove: (t) => `Alama iko sawa au juu ya kiwango cha ${t}.`,
-    cutoffBelow: (p, t) => `Alama yake ya spam ni ${p}, chini ya kiwango cha ${t}.`,
-    translatedFrom: (l) => `Imetafsiriwa kutoka ${l}`,
-    translationNote:
-      "Modeli husoma Kiingereza pekee, kwa hivyo ilikagua tafsiri. Tafsiri isiyo sahihi inaweza kubadilisha matokeo.",
-    cleanedTitle: "Kile modeli ilichosoma hasa",
-    cleanedEmpty: "hakuna kilichobaki baada ya kusafisha",
-    cleanedNote:
-      "Viungo, nambari za simu, kiasi cha fedha na tarakimu hubadilishwa kuwa alama kabla ya kukaguliwa, sawa na wakati wa mafunzo.",
     apiUnreachable: (url) => `Imeshindwa kufikia API kwenye ${url}. Je, inafanya kazi?`,
   },
 
@@ -203,15 +159,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Ingingo",
     spam: "Spam",
     notSpam: "Si spam",
-    cutoffAbove: (t) => `Amanota ari hejuru canke angana n'urugero rwa ${t}.`,
-    cutoffBelow: (p, t) => `Ikigero ca spam ni ${p}, kiri munsi y'urugero rwa ${t}.`,
-    translatedFrom: (l) => `Vyahinduwe bivuye muri ${l}`,
-    translationNote:
-      "Iyi moderi isoma Icongereza gusa, ni co gituma yasesenguye impinduro. Impinduro itari yo ishobora guhindura ingingo.",
-    cleanedTitle: "Ico moderi yasomye vy'ukuri",
-    cleanedEmpty: "nta kintu gisigaye inyuma yo gusukura",
-    cleanedNote:
-      "Amahuza, inomero za terefone, amahera n'ibiharuro bihinduka ibimenyetso imbere yo gusesengura, nk'uko vyagenze mu myimenyerezo.",
     apiUnreachable: (url) => `Ntibishoboka gushika kuri API kuri ${url}. Mbega irakora?`,
   },
 
@@ -237,15 +184,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Ekisalwawo",
     spam: "Spam",
     notSpam: "Si spam",
-    cutoffAbove: (t) => `Omuwendo guli ku oba waggulu w'ekipimo kya ${t}.`,
-    cutoffBelow: (p, t) => `Omuwendo gwa spam guli ${p}, wansi w'ekipimo kya ${t}.`,
-    translatedFrom: (l) => `Kivvuunuddwa okuva mu ${l}`,
-    translationNote:
-      "Omutindo gusoma Olungereza lwokka, bw'atyo gwakebera enkyusa. Enkyusa etali ntuufu esobola okukyusa ekivuddemu.",
-    cleanedTitle: "Ekyo omutindo kye gwasoma",
-    cleanedEmpty: "tewali kisigaddewo oluvannyuma lw'okulongoosa",
-    cleanedNote:
-      "Enkolagana, ennamba za ssimu, ssente n'ennamba bifuuka obubonero nga tebinnakeberwa, nga bwe kyali mu kutendeka.",
     apiUnreachable: (url) => `Tekisoboka kutuuka ku API ku ${url}. Erikola?`,
   },
 
@@ -271,15 +209,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Veredicto",
     spam: "Spam",
     notSpam: "No es spam",
-    cutoffAbove: (t) => `La puntuación alcanza o supera el umbral de ${t}.`,
-    cutoffBelow: (p, t) => `Su puntuación de spam es ${p}, por debajo del umbral de ${t}.`,
-    translatedFrom: (l) => `Traducido del ${l}`,
-    translationNote:
-      "El modelo solo lee inglés, así que evaluó la traducción. Una traducción imprecisa puede cambiar el resultado.",
-    cleanedTitle: "Lo que el modelo leyó realmente",
-    cleanedEmpty: "no queda nada tras la limpieza",
-    cleanedNote:
-      "Los enlaces, números de teléfono, importes y cifras se convierten en tokens antes de evaluar, igual que en el entrenamiento.",
     apiUnreachable: (url) => `No se puede conectar con la API en ${url}. ¿Está en marcha?`,
   },
 
@@ -305,15 +234,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Veredicto",
     spam: "Spam",
     notSpam: "Não é spam",
-    cutoffAbove: (t) => `A pontuação atinge ou ultrapassa o limiar de ${t}.`,
-    cutoffBelow: (p, t) => `A sua pontuação de spam é ${p}, abaixo do limiar de ${t}.`,
-    translatedFrom: (l) => `Traduzido de ${l}`,
-    translationNote:
-      "O modelo lê apenas inglês, por isso avaliou a tradução. Uma tradução pouco rigorosa pode mudar o resultado.",
-    cleanedTitle: "O que o modelo leu de facto",
-    cleanedEmpty: "não sobrou nada após a limpeza",
-    cleanedNote:
-      "Ligações, números de telefone, valores monetários e dígitos tornam-se tokens antes da avaliação, tal como no treino.",
     apiUnreachable: (url) => `Não é possível contactar a API em ${url}. Está a correr?`,
   },
 
@@ -339,15 +259,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "الحكم",
     spam: "مزعجة",
     notSpam: "غير مزعجة",
-    cutoffAbove: (t) => `الدرجة تساوي عتبة ${t} أو تتجاوزها.`,
-    cutoffBelow: (p, t) => `درجة الإزعاج لديها ${p}، أقل من عتبة ${t}.`,
-    translatedFrom: (l) => `مُترجمة من ${l}`,
-    translationNote:
-      "النموذج يقرأ الإنجليزية فقط، لذلك قيّم الترجمة. الترجمة غير الدقيقة قد تغيّر النتيجة.",
-    cleanedTitle: "ما قرأه النموذج فعليًا",
-    cleanedEmpty: "لم يتبق شيء بعد التنظيف",
-    cleanedNote:
-      "الروابط وأرقام الهواتف والمبالغ والأرقام تتحول إلى رموز قبل التقييم، تمامًا كما في التدريب.",
     apiUnreachable: (url) => `تعذّر الوصول إلى الواجهة البرمجية على ${url}. هل هي قيد التشغيل؟`,
   },
 
@@ -373,15 +284,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "Urteil",
     spam: "Spam",
     notSpam: "Kein Spam",
-    cutoffAbove: (t) => `Der Wert liegt auf oder über der Schwelle von ${t}.`,
-    cutoffBelow: (p, t) => `Ihr Spam-Wert liegt bei ${p}, unter der Schwelle von ${t}.`,
-    translatedFrom: (l) => `Übersetzt aus dem ${l}`,
-    translationNote:
-      "Das Modell liest nur Englisch und hat daher die Übersetzung bewertet. Eine ungenaue Übersetzung kann das Ergebnis verändern.",
-    cleanedTitle: "Was das Modell tatsächlich gelesen hat",
-    cleanedEmpty: "nach der Bereinigung bleibt nichts übrig",
-    cleanedNote:
-      "Links, Telefonnummern, Geldbeträge und Ziffern werden vor der Bewertung zu Tokens – genau wie beim Training.",
     apiUnreachable: (url) => `Die API unter ${url} ist nicht erreichbar. Läuft sie?`,
   },
 
@@ -407,13 +309,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "判定",
     spam: "垃圾短信",
     notSpam: "正常短信",
-    cutoffAbove: (t) => `分数达到或超过 ${t} 的阈值。`,
-    cutoffBelow: (p, t) => `其垃圾分数为 ${p}，低于 ${t} 的阈值。`,
-    translatedFrom: (l) => `译自${l}`,
-    translationNote: "模型只读英文，因此评分的是译文。译文不准确可能改变结果。",
-    cleanedTitle: "模型实际读到的内容",
-    cleanedEmpty: "清洗后没有剩余内容",
-    cleanedNote: "链接、电话号码、金额和数字在评分前会变成标记，与训练时完全一致。",
     apiUnreachable: (url) => `无法连接 ${url} 上的 API。它在运行吗？`,
   },
 
@@ -439,15 +334,6 @@ export const UI_STRINGS: Record<string, UiStrings> = {
     verdict: "निर्णय",
     spam: "स्पैम",
     notSpam: "स्पैम नहीं",
-    cutoffAbove: (t) => `स्कोर ${t} की सीमा पर या उससे ऊपर है।`,
-    cutoffBelow: (p, t) => `इसका स्पैम स्कोर ${p} है, जो ${t} की सीमा से नीचे है।`,
-    translatedFrom: (l) => `${l} से अनूदित`,
-    translationNote:
-      "मॉडल केवल अंग्रेज़ी पढ़ता है, इसलिए उसने अनुवाद को आँका। ढीला अनुवाद परिणाम बदल सकता है।",
-    cleanedTitle: "मॉडल ने असल में क्या पढ़ा",
-    cleanedEmpty: "सफ़ाई के बाद कुछ नहीं बचा",
-    cleanedNote:
-      "लिंक, फ़ोन नंबर, रक़म और अंक आँकने से पहले टोकन बन जाते हैं, ठीक वैसे ही जैसे प्रशिक्षण में।",
     apiUnreachable: (url) => `${url} पर API तक नहीं पहुँच सके। क्या यह चल रही है?`,
   },
 };

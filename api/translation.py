@@ -6,12 +6,20 @@ to be translated first. Language is chosen explicitly rather than detected: lang
 reads Kinyarwanda as Swahili and Swahili as Indonesian, so auto-detection would quietly
 translate from the wrong language for the two that matter most here.
 """
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from dataclasses import dataclass
 
 from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 ENGLISH = "en"
 MYMEMORY_TARGET = "en-US"
+
+# deep-translator calls requests.get() without a timeout, so a throttled provider can
+# hang the request forever and leave the page saying "Analysing…" with no way out.
+# Each attempt gets a deadline of its own; a provider that misses it counts as failed
+# and the next one is tried.
+PROVIDER_TIMEOUT_SECONDS = 8.0
+_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="translate")
 
 
 @dataclass(frozen=True)
@@ -69,7 +77,10 @@ def translate_to_english(text: str, language_code: str) -> TranslationResult:
     failures = []
     for name, provider in _providers(language):
         try:
-            translated = provider.translate(text)
+            translated = _POOL.submit(provider.translate, text).result(PROVIDER_TIMEOUT_SECONDS)
+        except FutureTimeout:
+            failures.append(f"{name}: no answer in {PROVIDER_TIMEOUT_SECONDS:.0f}s")
+            continue
         except Exception as cause:
             failures.append(f"{name}: {type(cause).__name__}")
             continue

@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from api import translation
@@ -70,3 +72,32 @@ def test_every_language_is_uniquely_coded():
     codes = [language.code for language in LANGUAGES]
     assert len(codes) == len(set(codes))
     assert LANGUAGES_BY_CODE["rw"].mymemory == "rw-RW"
+
+
+class HangingProvider:
+    """Stands in for a throttled provider that accepts the connection and never answers."""
+
+    def translate(self, text: str) -> str:
+        time.sleep(30)
+        raise AssertionError("should have been abandoned long before this")
+
+
+def test_a_hanging_provider_is_abandoned_and_the_next_one_is_tried(monkeypatch):
+    """deep-translator passes no timeout to requests, so without a deadline this hangs forever."""
+    monkeypatch.setattr(translation, "PROVIDER_TIMEOUT_SECONDS", 0.2)
+    stub_providers(monkeypatch, HangingProvider(), StubProvider(result="the fallback answer"))
+
+    started = time.monotonic()
+    result = translate_to_english(KINYARWANDA_SPAM, "rw")
+
+    assert result.text == "the fallback answer"
+    assert time.monotonic() - started < 5, "the deadline did not fire"
+
+
+def test_every_provider_hanging_reports_the_timeout(monkeypatch):
+    monkeypatch.setattr(translation, "PROVIDER_TIMEOUT_SECONDS", 0.2)
+    stub_providers(monkeypatch, HangingProvider(), HangingProvider())
+
+    with pytest.raises(TranslationError) as raised:
+        translate_to_english(KINYARWANDA_SPAM, "rw")
+    assert "no answer in" in str(raised.value)
