@@ -3,8 +3,8 @@
 A machine-learning project that classifies SMS messages as **spam** or **normal (ham)**.
 Built during the two-week *Advanced Applied Artificial Intelligence* training.
 
-**Current stage:** data cleaned, four models compared, and the chosen model served
-over a FastAPI endpoint (Week 1 + API).
+**Current stage:** data cleaned, four models compared, the chosen model served over a
+FastAPI endpoint, and a React web page on top of it (Week 1 + API + UI).
 
 ## Problem
 
@@ -101,6 +101,15 @@ uvicorn api.main:app --reload
 python -m pytest tests/ -q
 ```
 
+Then, in a second terminal, the web page:
+
+```bash
+cd web && npm install && npm run dev
+```
+
+Open <http://localhost:5173>, paste an SMS and get *Spam / Not spam* with the probability.
+Details: [`web/README.md`](web/README.md).
+
 Then POST a message to the API:
 
 ```bash
@@ -132,6 +141,12 @@ sms-spam-detection/
 │   ├── predictor.py                   loads the pipeline, returns predictions
 │   ├── schemas.py                     request / response contract
 │   └── config.py                      SPAM_* environment settings
+├── web/                               React + Vite web page (see web/README.md)
+│   └── src/
+│       ├── lib/                       globalFetch API client
+│       ├── components/ui/             shadcn primitives
+│       ├── features/spam-check/       services, query hooks, UI for the checker
+│       └── pages/                     SpamCheckerPage
 ├── notebooks/                         all-in-one Colab notebook
 ├── reports/data_quality_log.md        cleaning decisions with evidence
 ├── results/                           model metrics and confusion matrices
@@ -152,6 +167,5 @@ sms-spam-detection/
 ## Next steps
 
 - Error analysis of the 6 missed spam and 5 false alarms on the test split
-- Web page that calls `POST /predict`: paste an SMS, see *Spam / Not spam* and the score
 - Data dictionary for the 18 columns in the processed CSVs
 - Try the nine engineered numeric features (`has_url`, `digit_count`, `upper_ratio`, ...) alongside the text

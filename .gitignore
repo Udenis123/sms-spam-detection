@@ -1,6 +1,11 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# web (Vite + React)
+node_modules/
+web/dist/
+*.tsbuildinfo
 .ipynb_checkpoints/
 .venv/
 venv/
