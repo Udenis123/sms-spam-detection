@@ -4,6 +4,7 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
 import { useLanguages } from "./hooks";
@@ -11,13 +12,10 @@ import { DEFAULT_LANGUAGE, type Language } from "./types";
 
 const FALLBACK: Language[] = [{ code: DEFAULT_LANGUAGE, name: "English", native_name: "English" }];
 
-interface LanguageSelectProps {
-  value: string;
-  onChange: (code: string) => void;
-}
-
-export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
+/** Drives both the message language and the language the interface speaks. */
+export function LanguageSelect() {
   const [open, setOpen] = React.useState(false);
+  const { language: value, setLanguage, t } = useLanguage();
   const { data, isLoading } = useLanguages();
   const languages = data ?? FALLBACK;
   const selected = languages.find((language) => language.code === value);
@@ -29,28 +27,28 @@ export function LanguageSelect({ value, onChange }: LanguageSelectProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          aria-label="Message language"
+          aria-label={t.languageLabel}
           disabled={isLoading}
           className="w-full justify-between font-normal transition-transform active:scale-[0.98] sm:w-56"
         >
           <span className="flex items-center gap-2 truncate">
             <Languages className="h-4 w-4 shrink-0 text-primary" />
-            {isLoading ? "Loading…" : (selected?.native_name ?? "Choose a language")}
+            {isLoading ? t.languageLoading : (selected?.native_name ?? t.languageLabel)}
           </span>
           <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[min(20rem,calc(100vw-2rem))]">
         <Command>
-          <CommandInput placeholder="Search languages…" />
+          <CommandInput placeholder={t.languageSearch} />
           <CommandList>
-            <CommandEmpty>No language matches.</CommandEmpty>
+            <CommandEmpty>{t.languageEmpty}</CommandEmpty>
             {languages.map((language) => (
               <CommandItem
                 key={language.code}
                 value={`${language.native_name} ${language.name}`}
                 onSelect={() => {
-                  onChange(language.code);
+                  setLanguage(language.code);
                   setOpen(false);
                 }}
               >

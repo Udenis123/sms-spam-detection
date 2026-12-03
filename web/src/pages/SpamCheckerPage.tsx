@@ -5,6 +5,7 @@ import { RobotAvatar, type RobotState } from "@/components/RobotAvatar";
 import { MessageForm, type MessageFormValues } from "@/features/spam-check/MessageForm";
 import { VerdictCard } from "@/features/spam-check/VerdictCard";
 import { useCheckMessage } from "@/features/spam-check/hooks";
+import { useStrings } from "@/contexts/LanguageContext";
 import { useMinimumDuration } from "@/hooks/useMinimumDuration";
 import type { Prediction } from "@/features/spam-check/types";
 
@@ -12,6 +13,7 @@ import type { Prediction } from "@/features/spam-check/types";
 const THINKING_FLOOR_MS = 750;
 
 export default function SpamCheckerPage() {
+  const t = useStrings();
   const [prediction, setPrediction] = useState<Prediction | null>(null);
   const { mutate, isPending } = useCheckMessage();
 
@@ -29,7 +31,7 @@ export default function SpamCheckerPage() {
       <AuroraBackground />
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12 sm:px-6 sm:py-20">
         <h1 className="animate-drop bg-gradient-to-br from-white via-white to-primary/60 bg-clip-text text-center text-4xl font-extrabold tracking-tight text-transparent sm:text-6xl">
-          SMS Spam Detector
+          {t.title}
         </h1>
 
         <div className="animate-rise [animation-delay:60ms]">

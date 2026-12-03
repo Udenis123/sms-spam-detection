@@ -1,11 +1,14 @@
+import { useStrings } from "@/contexts/LanguageContext";
+import type { UiStrings } from "@/i18n/strings";
+
 export type RobotState = "idle" | "reading" | "thinking" | "spam" | "safe";
 
-const CAPTIONS: Record<RobotState, string> = {
-  idle: "Ready when you are",
-  reading: "Reading your message…",
-  thinking: "Analysing…",
-  spam: "I think that's spam",
-  safe: "That one looks clean",
+const CAPTION_KEYS: Record<RobotState, keyof UiStrings> = {
+  idle: "robotIdle",
+  reading: "robotReading",
+  thinking: "robotThinking",
+  spam: "robotSpam",
+  safe: "robotSafe",
 };
 
 /** The mouth carries most of the expression, so each state draws its own. */
@@ -36,6 +39,9 @@ function Mouth({ state }: { state: RobotState }) {
  * face is still there and still correct for the state.
  */
 export function RobotAvatar({ state }: { state: RobotState }) {
+  const t = useStrings();
+  const caption = t[CAPTION_KEYS[state]] as string;
+
   return (
     <div className="flex flex-col items-center gap-2">
       <svg
@@ -45,7 +51,7 @@ export function RobotAvatar({ state }: { state: RobotState }) {
         width="132"
         height="119"
         role="img"
-        aria-label={`Assistant: ${CAPTIONS[state]}`}
+        aria-label={caption}
       >
         <g className="robot-head">
           <line className="robot-antenna" x1="60" y1="30" x2="60" y2="16" strokeWidth="3" strokeLinecap="round" />
@@ -70,11 +76,8 @@ export function RobotAvatar({ state }: { state: RobotState }) {
         </g>
       </svg>
 
-      <p
-        className="robot-caption text-xs font-medium uppercase tracking-wider"
-        aria-live="polite"
-      >
-        {CAPTIONS[state]}
+      <p className="robot-caption text-center text-xs font-medium uppercase tracking-wider" aria-live="polite">
+        {caption}
       </p>
     </div>
   );

@@ -1,5 +1,21 @@
 import { API_BASE_URL } from "@/lib/api-base-url";
 
+/**
+ * The API was never reached: wrong port, service down, no network.
+ *
+ * Typed rather than a message, because `globalFetch` runs outside React and cannot know
+ * which language to apologise in. The hook that catches this one picks the wording.
+ */
+export class ApiUnreachableError extends Error {
+  readonly url: string;
+
+  constructor(url: string) {
+    super(`Cannot reach the API at ${url}.`);
+    this.name = "ApiUnreachableError";
+    this.url = url;
+  }
+}
+
 export interface ApiResponse<T = unknown> {
   status: number;
   data: T;
@@ -27,14 +43,7 @@ export async function globalFetch<T = unknown>(
     const data = (await response.json().catch(() => undefined)) as T;
     return { status: response.status, data, error: "" };
   } catch (cause) {
-    const offline = cause instanceof TypeError;
-    return {
-      status: 0,
-      data: undefined as T,
-      error: offline
-        ? `Cannot reach the API at ${API_BASE_URL}. Is it running? Start it with: uvicorn api.main:app`
-        : (cause as Error).message,
-    };
+    return { status: 0, data: undefined as T, error: (cause as Error).message };
   }
 }
 
@@ -52,6 +61,8 @@ function readDetail(detail: unknown): string | undefined {
 
 /** Unwraps the envelope so React Query mutations reject properly. */
 export function assertApiOk<T>(res: ApiResponse<T>): T {
+  if (res.status === 0) throw new ApiUnreachableError(API_BASE_URL);
+
   const httpOk = res.status >= 200 && res.status < 300;
   if (!httpOk) {
     const detail = readDetail((res.data as { detail?: unknown } | undefined)?.detail);

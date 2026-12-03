@@ -1,29 +1,31 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, ShieldQuestion } from "lucide-react";
-import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { useEffect, useMemo } from "react";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useIsTyping } from "@/hooks/useIsTyping";
+import type { UiStrings } from "@/i18n/strings";
 
 import { LanguageSelect } from "./LanguageSelect";
 import { DEFAULT_LANGUAGE } from "./types";
 
 const MAX_MESSAGE_LENGTH = 2000;
 
-const schema = z.object({
-  message: z
-    .string()
-    .trim()
-    .min(1, "Type or paste a message to check.")
-    .max(MAX_MESSAGE_LENGTH, `Keep it under ${MAX_MESSAGE_LENGTH} characters.`),
-  language: z.string().min(2),
-});
+/** Built per language so the validation messages speak it too. */
+const buildSchema = (t: UiStrings) =>
+  z.object({
+    message: z.string().trim().min(1, t.messageRequired).max(MAX_MESSAGE_LENGTH, t.messageTooLong(MAX_MESSAGE_LENGTH)),
+  });
 
-export type MessageFormValues = z.infer<typeof schema>;
+export interface MessageFormValues {
+  message: string;
+  language: string;
+}
 
 interface MessageFormProps {
   onSubmit: (values: MessageFormValues) => void;
@@ -33,19 +35,20 @@ interface MessageFormProps {
 }
 
 export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageFormProps) {
+  const { language, t } = useLanguage();
+  const schema = useMemo(() => buildSchema(t), [t]);
+
   const {
     register,
     handleSubmit,
-    control,
     watch,
     formState: { errors },
-  } = useForm<MessageFormValues>({
+  } = useForm<{ message: string }>({
     resolver: zodResolver(schema),
-    defaultValues: { message: "", language: DEFAULT_LANGUAGE },
+    defaultValues: { message: "" },
   });
 
   const message = watch("message");
-  const language = watch("language");
   const isTyping = useIsTyping(message);
 
   useEffect(() => {
@@ -55,13 +58,13 @@ export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageForm
   return (
     <Card className="transition-shadow duration-500 focus-within:shadow-[0_0_0_1px_hsl(var(--primary)/0.4),0_18px_50px_-12px_hsl(var(--primary)/0.35)]">
       <CardContent className="pt-5 sm:pt-6">
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit((values) => onSubmit({ ...values, language }))} className="space-y-4">
           <label htmlFor="message" className="sr-only">
-            SMS message
+            {t.messageLabel}
           </label>
           <Textarea
             id="message"
-            placeholder="Paste an SMS message here…"
+            placeholder={t.messagePlaceholder}
             aria-invalid={Boolean(errors.message)}
             {...register("message")}
           />
@@ -70,17 +73,14 @@ export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageForm
             <span key={errors.message?.message ?? "none"} className="animate-rise text-spam">
               {errors.message?.message}
             </span>
-            <span className="shrink-0 tabular-nums text-muted-foreground">
+            {/* dir="ltr": in an RTL page the bidi algorithm flips "0 / 2000" to "2000 / 0". */}
+            <span dir="ltr" className="shrink-0 tabular-nums text-muted-foreground">
               {message.length} / {MAX_MESSAGE_LENGTH}
             </span>
           </div>
 
           <div className="flex flex-col gap-3 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <Controller
-              name="language"
-              control={control}
-              render={({ field }) => <LanguageSelect value={field.value} onChange={field.onChange} />}
-            />
+            <LanguageSelect />
             <Button
               type="submit"
               size="lg"
@@ -88,7 +88,7 @@ export function MessageForm({ onSubmit, isPending, onTypingChange }: MessageForm
               className="w-full transition-transform active:scale-[0.98] sm:w-auto sm:min-w-44"
             >
               {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <ShieldQuestion className="h-5 w-5" />}
-              {isPending ? (language === DEFAULT_LANGUAGE ? "Checking…" : "Translating…") : "Check"}
+              {isPending ? (language === DEFAULT_LANGUAGE ? t.checking : t.translating) : t.check}
             </Button>
           </div>
         </form>

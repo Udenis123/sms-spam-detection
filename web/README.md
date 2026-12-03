@@ -64,14 +64,48 @@ measured at. To use a different one, set `SPAM_THRESHOLD` on the API.
 
 ### Other languages
 
-The classifier reads English only. Pick a language other than English and the API
-translates the message first, then scores the translation. The card then shows the
-translation trail — what you typed, what it became — because a loose translation can
-change the verdict, and you should be able to see that rather than guess at it.
+One picker drives two things: the language the **message** is written in, and the language
+the **interface** speaks. They are the same choice — someone writing a Kinyarwanda SMS is
+reading Kinyarwanda — so a second control would only be something else to explain.
+
+Pick a language other than English and the API translates the message first, then scores
+the translation. The card shows the translation trail — what you typed, what it became —
+because a loose translation can change the verdict, and you should be able to see that
+rather than guess at it.
 
 Language is picked, never detected: `langdetect` reads Kinyarwanda as Swahili and Swahili
 as Indonesian, so auto-detection would quietly translate from the wrong language for the
 two that matter most here.
+
+#### How the interface is translated
+
+Every string lives in [`src/i18n/strings.ts`](src/i18n/strings.ts) as a `UiStrings` record
+per language. Strings that take a value are **functions**, not templates with
+placeholders:
+
+```ts
+cutoffAbove: (t) => `The score is at or above the ${t} cut-off.`,
+```
+
+The compiler then checks that every language supplies every string, and word order can
+differ per language without a format mini-language to parse. `LanguageProvider`
+(`src/contexts/LanguageContext.tsx`) holds the choice and sets `<html lang>`, `<html dir>`
+and the tab title; components read it through `useStrings()`.
+
+Arabic sets `dir="rtl"` and the whole layout mirrors. The character counter is pinned to
+`dir="ltr"` — otherwise the bidi algorithm renders `0 / 2000` as `2000 / 0`.
+
+`globalFetch` runs outside React and cannot know which language to apologise in, so an
+unreachable API throws a typed `ApiUnreachableError` and `useCheckMessage` picks the
+wording.
+
+**Not translated:** the model's own output (`cleaned_text` is English by construction,
+since the model only reads English) and FastAPI's server-side validation messages, which
+only appear for a malformed request. Everything a person normally sees is covered.
+
+**Worth a native speaker's eye:** Kinyarwanda, Kirundi and Luganda. The other nine I am
+confident in; those three should be checked by someone who speaks them before this goes
+in front of users.
 
 ### Motion
 
@@ -90,7 +124,9 @@ blank page under exactly that condition.)
 src/
   lib/            api.ts (globalFetch + assertApiOk), api-base-url.ts, utils.ts (cn)
   components/     AuroraBackground.tsx, ProbabilityRing.tsx, RobotAvatar.tsx
+  contexts/       LanguageContext.tsx  the chosen language + its strings
   hooks/          useIsTyping.ts, useMinimumDuration.ts
+  i18n/           strings.ts           every word, in twelve languages
   components/ui/  shadcn primitives: button, card, textarea, popover, command
   features/spam-check/
                   api.ts          typed services over globalFetch

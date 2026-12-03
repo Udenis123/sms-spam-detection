@@ -1,3 +1,5 @@
+import { useStrings } from "@/contexts/LanguageContext";
+
 const SIZE = 168;
 const STROKE = 13;
 const RADIUS = (SIZE - STROKE) / 2;
@@ -16,6 +18,7 @@ interface ProbabilityRingProps {
  * number and a correctly filled ring.
  */
 export function ProbabilityRing({ value, isSpam }: ProbabilityRingProps) {
+  const t = useStrings();
   const percent = value * 100;
   const colour = isSpam ? "hsl(var(--spam))" : "hsl(var(--safe))";
 
@@ -58,7 +61,7 @@ export function ProbabilityRing({ value, isSpam }: ProbabilityRingProps) {
           {percent.toFixed(1)}
           <span className="text-2xl">%</span>
         </span>
-        <span className="text-xs uppercase tracking-wider text-muted-foreground">spam score</span>
+        <span className="text-center text-xs uppercase tracking-wider text-muted-foreground">{t.spamScore}</span>
       </div>
     </div>
   );
