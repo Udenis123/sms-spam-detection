@@ -88,7 +88,7 @@ def test_translated_message_is_scored_and_reported(client, monkeypatch):
 
     monkeypatch.setattr(
         translation, "_providers",
-        lambda language: iter([("stub", type("S", (), {
+        lambda language: iter([("stub", lambda: type("S", (), {
             "translate": staticmethod(lambda text: "You have won one hundred thousand francs! Call 0788123456 now")
         })())]),
     )
@@ -109,7 +109,7 @@ def test_a_translation_failure_is_not_scored(client, monkeypatch):
 
     monkeypatch.setattr(
         translation, "_providers",
-        lambda language: iter([("stub", type("S", (), {
+        lambda language: iter([("stub", lambda: type("S", (), {
             "translate": staticmethod(lambda text: (_ for _ in ()).throw(RuntimeError("offline")))
         })())]),
     )

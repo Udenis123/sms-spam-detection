@@ -61,9 +61,17 @@ class TranslationResult:
 
 
 def _providers(language: Language):
-    """MyMemory first: Google's free endpoint rejects most requests as rate-limited."""
-    yield "MyMemory", MyMemoryTranslator(source=language.mymemory, target=MYMEMORY_TARGET)
-    yield "Google", GoogleTranslator(source=language.code, target=ENGLISH)
+    """
+    MyMemory first: Google's free endpoint rejects most requests as rate-limited.
+
+    Factories rather than instances. deep-translator validates the language code in
+    the constructor and raises for one it does not offer — Google has no Kirundi, and
+    wants zh-CN where we hold zh. Built eagerly here, that refusal would escape the
+    loop below as a 500 and take the other provider down with it, even though the
+    other one can serve the language perfectly well.
+    """
+    yield "MyMemory", lambda: MyMemoryTranslator(source=language.mymemory, target=MYMEMORY_TARGET)
+    yield "Google", lambda: GoogleTranslator(source=language.code, target=ENGLISH)
 
 
 def translate_to_english(text: str, language_code: str) -> TranslationResult:
@@ -75,9 +83,9 @@ def translate_to_english(text: str, language_code: str) -> TranslationResult:
         return TranslationResult(text=text, language=language, was_translated=False)
 
     failures = []
-    for name, provider in _providers(language):
+    for name, build_provider in _providers(language):
         try:
-            translated = _POOL.submit(provider.translate, text).result(PROVIDER_TIMEOUT_SECONDS)
+            translated = _POOL.submit(build_provider().translate, text).result(PROVIDER_TIMEOUT_SECONDS)
         except FutureTimeout:
             failures.append(f"{name}: no answer in {PROVIDER_TIMEOUT_SECONDS:.0f}s")
             continue

@@ -21,7 +21,7 @@ class StubProvider:
 def stub_providers(monkeypatch, *providers):
     monkeypatch.setattr(
         translation, "_providers",
-        lambda language: iter([(f"stub{i}", p) for i, p in enumerate(providers)]),
+        lambda language: iter([(f"stub{i}", lambda p=p: p) for i, p in enumerate(providers)]),
     )
 
 
@@ -60,6 +60,19 @@ def test_an_empty_translation_is_not_accepted(monkeypatch):
     stub_providers(monkeypatch, StubProvider(result="   "))
     with pytest.raises(TranslationError, match="Could not translate"):
         translate_to_english(KINYARWANDA_SPAM, "rw")
+
+
+def test_a_provider_that_cannot_be_built_is_skipped(monkeypatch):
+    """Google offers no Kirundi. Its refusal must not cost us the provider that does."""
+    def boom():
+        raise ValueError("No support for the provided language")
+
+    monkeypatch.setattr(
+        translation, "_providers",
+        lambda language: iter([("unbuildable", boom),
+                               ("working", lambda: StubProvider(result="You have won a prize"))]),
+    )
+    assert translate_to_english(KINYARWANDA_SPAM, "rw").text == "You have won a prize"
 
 
 def test_all_providers_failing_raises(monkeypatch):
