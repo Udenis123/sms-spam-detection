@@ -149,6 +149,56 @@ scoring the message in the wrong language.
 
 Or open [`notebooks/SMS_Spam_Baseline_All_in_One.ipynb`](notebooks/SMS_Spam_Baseline_All_in_One.ipynb) in Google Colab and click **Runtime → Run all**. It downloads the data, cleans it and trains both baselines by itself.
 
+## Deploy with Docker
+
+Two images, built and published by [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+to the GitHub Container Registry on every push to `main` and every `v*` tag:
+
+| Image | Contents | Published port |
+| --- | --- | --- |
+| `ghcr.io/udenis123/sms-spam-detection-api` | FastAPI, the trained pipeline, the cleaning rules | none |
+| `ghcr.io/udenis123/sms-spam-detection-web` | the built SPA on nginx, which proxies `/api/` to the API | `80` |
+
+**Only the web container is published.** The API has no host port: it is reachable
+only over the compose network, through nginx. The browser therefore talks to one
+origin and never sends a cross-origin request, and nothing but the page is exposed
+to the internet.
+
+The model is baked into the API image (`models/` is committed), so a container needs
+no volume, no database and no training step to start answering.
+
+### Run it on a server
+
+```bash
+# One-time: Docker needs to be able to read the packages.
+echo "$GHCR_TOKEN" | docker login ghcr.io -u Udenis123 --password-stdin
+
+curl -O https://raw.githubusercontent.com/Udenis123/sms-spam-detection/main/docker-compose.yml
+cp example.env .env        # optional; every value has a working default
+
+docker compose pull
+docker compose up -d
+```
+
+The app is then on port 80. Settings live in `.env` next to `docker-compose.yml`
+(see [`example.env`](example.env)): `WEB_PORT` moves the published port, `IMAGE_TAG`
+pins a release instead of following `main`, `SPAM_THRESHOLD` moves the decision
+cut-off. To update: `docker compose pull && docker compose up -d`.
+
+`GHCR_TOKEN` is a GitHub personal access token with the `read:packages` scope, and
+is only needed while the packages are private — make them public under the
+repository's **Packages** settings and `docker login` can be skipped entirely.
+
+### Build the same stack locally
+
+```bash
+docker compose up --build
+```
+
+Open <http://localhost>. Note that the API is deliberately unreachable at
+`127.0.0.1:8000` here — that is the point of the layout. To hit it directly for
+debugging, `docker compose exec web wget -qO- http://api:8000/health`.
+
 ## Project structure
 
 ```
@@ -164,8 +214,11 @@ sms-spam-detection/
 │   ├── predictor.py                   loads the pipeline, returns predictions
 │   ├── translation.py                 the supported languages, message → English
 │   ├── schemas.py                     request / response contract
-│   └── config.py                      SPAM_* environment settings
+│   ├── config.py                      SPAM_* environment settings
+│   └── Dockerfile                     serving image (built from the repo root)
 ├── web/                               React + Vite web page (see web/README.md)
+│   ├── Dockerfile                     build the SPA, serve it on nginx
+│   ├── nginx.conf                     static files + the /api/ proxy to the API
 │   └── src/
 │       ├── lib/                       globalFetch API client
 │       ├── components/                background, score ring, shadcn primitives
@@ -179,6 +232,9 @@ sms-spam-detection/
 │   ├── prepare_data.py                cleaning and splitting
 │   └── train_baseline.py              trains and compares the four models
 ├── tests/                             pytest suite
+├── .github/workflows/ci.yml           tests, then images to ghcr.io
+├── docker-compose.yml                 the deployment stack; only web is published
+├── example.env                        compose settings, with defaults
 └── requirements.txt
 ```
 

@@ -1,0 +1,42 @@
+# Deployment stack. Only `web` is published: the API has no host port and is
+# reachable only over the compose network, through nginx's /api/ proxy.
+#
+# On a server:   docker compose pull && docker compose up -d
+# Locally:       docker compose up --build
+name: sms-spam-detection
+
+services:
+  api:
+    image: ghcr.io/udenis123/sms-spam-detection-api:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    restart: unless-stopped
+    # Visible to `web` on the compose network only; no `ports`, so the host and
+    # the internet cannot reach it. The network is not marked internal because a
+    # non-English message is translated by an outside service before it is scored.
+    expose:
+      - "8000"
+    environment:
+      # Blank uses default_threshold from models/model_card.json (0.5).
+      SPAM_THRESHOLD: ${SPAM_THRESHOLD:-0.5}
+    networks:
+      - stack
+
+  web:
+    image: ghcr.io/udenis123/sms-spam-detection-web:${IMAGE_TAG:-latest}
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-80}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - stack
+
+networks:
+  stack:
+    driver: bridge
