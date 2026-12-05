@@ -169,25 +169,23 @@ no volume, no database and no training step to start answering.
 
 ### Run it on a server
 
+Both packages are public, so the server needs no registry login:
+
 ```bash
-# One-time: Docker needs to be able to read the packages.
-echo "$GHCR_TOKEN" | docker login ghcr.io -u Udenis123 --password-stdin
-
 curl -O https://raw.githubusercontent.com/Udenis123/sms-spam-detection/main/docker-compose.yml
-cp example.env .env        # optional; every value has a working default
-
 docker compose pull
 docker compose up -d
 ```
 
-The app is then on port 80. Settings live in `.env` next to `docker-compose.yml`
-(see [`example.env`](example.env)): `WEB_PORT` moves the published port, `IMAGE_TAG`
-pins a release instead of following `main`, `SPAM_THRESHOLD` moves the decision
-cut-off. To update: `docker compose pull && docker compose up -d`.
+The app is then on port 80. To change anything, put a `.env` next to
+`docker-compose.yml` (see [`example.env`](example.env)): `WEB_PORT` moves the
+published port, `IMAGE_TAG` pins a release instead of following `main`,
+`SPAM_THRESHOLD` moves the decision cut-off. To update:
+`docker compose pull && docker compose up -d`.
 
-`GHCR_TOKEN` is a GitHub personal access token with the `read:packages` scope, and
-is only needed while the packages are private — make them public under the
-repository's **Packages** settings and `docker login` can be skipped entirely.
+Both images are built for `linux/amd64` and `linux/arm64`, so the same tag runs on
+an x86 VPS and on an Arm box. If the packages are ever made private, the server
+needs `docker login ghcr.io` with a token carrying the `read:packages` scope first.
 
 ### Build the same stack locally
 
